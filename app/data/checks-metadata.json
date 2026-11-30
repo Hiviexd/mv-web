@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22T21:22:10.0580801Z",
+  "generatedAt": "2026-11-30T19:05:44.6335906Z",
   "version": "1.0.0.0",
   "checks": [
     {
@@ -22,7 +22,7 @@
             "timestamp -",
             "unsnap"
           ],
-          "cause": "The spinner/slider end is unsnapped 1ms early.",
+          "cause": "A barline is 5 ms or less before a line which changes the slider velocity by more than 1 effective BPM, without a line of its own.",
           "ruleIds": []
         },
         "roundingErrorWarning": {
@@ -266,6 +266,46 @@
       "beta": false
     },
     {
+      "name": "CheckPatternScrollSpeed",
+      "fullName": "MapsetVerifier.Checks.Taiko.Timing.CheckPatternScrollSpeed",
+      "checkType": "Beatmap",
+      "category": "Timing",
+      "message": "Abrupt scroll speed changes within overlapping patterns",
+      "author": "Greaper",
+      "applicableModes": "Taiko",
+      "documentation": {
+        "Purpose": "Pointing out large scroll speed changes in the middle of patterns whose notes already overlap, such as 1/4\nstreams.",
+        "Reasoning": "Notes which overlap are only readable because their spacing is even. If one suddenly moves at a different\nspeed, the spacing breaks up or notes slide over each other. Changing the speed gradually keeps the pattern\nreadable.\n\nA change is abrupt if a note scrolls at least 1.25 times faster or slower than the note before it, with BPM\ntaken into account, so slider velocity that only evens out a BPM change is ignored. Patterns are at least 3\nnotes at most 1/4 apart, where beats are scaled for slow and fast songs.\n\nThe last note of a pattern may change speed, as that commonly emphasises the end of a stream or is where the\nnext section starts."
+      },
+      "templates": {
+        "Abrupt": {
+          "level": "Warning",
+          "formatString": "{0} Scroll speed changes to {1}x within an overlapping pattern of {2} notes.",
+          "defaultArguments": [
+            "timestamp -",
+            "change",
+            "count"
+          ],
+          "cause": "A note in an overlapping 1/4 pattern, other than the last, scrolls at least 1.25 times faster or slower than the note before it.",
+          "ruleIds": [
+            "taiko/slider-velocity/avoid-abrupt-slider-velocity-changes"
+          ]
+        }
+      },
+      "modes": [
+        "Taiko"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard",
+        "Insane",
+        "Expert",
+        "Ultra"
+      ],
+      "beta": true
+    },
+    {
       "name": "CheckSkinningTaiko",
       "fullName": "MapsetVerifier.Checks.Taiko.Skinning.CheckSkinningTaiko",
       "checkType": "BeatmapSet",
@@ -366,7 +406,7 @@
       "applicableModes": "Taiko",
       "documentation": {
         "Purpose": "Preventing difficulties from going beyond or below the\nrecommended OD/HP values present in the ranking criteria.",
-        "Reasoning": "                    OD/HP values that are too high or low can cause gameplay imbalances.\n\n                    > The recommended settings below are based on the current ranking criteria with adjustments based on mapping standards and drain time, so make sure you apply your own judgment as well.\n\n### Recommended OD settings\n\n| Difficulty | Overall Difficulty |\n|---|---|\n| Kantan | 3 |\n| Futsuu | 4 |\n| Muzukashii | 5 |\n| Oni | 5.5 |\n\n### Recommended HP settings\n\n| Difficulty | Drain <= 1:00 | 1:00 < Drain < 3:45  | 3:45 <= Drain < 4:45 | Drain >= 4:45  |\n| ---------- | ------------- | -------------------- | -------------------- | -------------- |\n| Kantan     | 9~10          | 8~9                  | 7~8                  | 6~7            |\n| Futsuu     | 8~9           | 7~8                  | 6~7                  | 5~6            |\n| Muzukashii | 7~8           | 6~7                  | 5~6                  | 4~5            |\n| Oni        | 7~8           | 5.5~6.5              | 5~6                  | 4~5            |"
+        "Reasoning": "OD/HP values that are too high or low can cause gameplay imbalances.\n\n> The recommended settings below are based on the current ranking criteria with adjustments based on mapping standards and drain time, so make sure you apply your own judgment as well.\n\n### Recommended OD settings\n\n| Difficulty | Overall Difficulty |\n|---|---|\n| Kantan | 3 |\n| Futsuu | 4 |\n| Muzukashii | 5 |\n| Oni | 5.5 |\n\n### Recommended HP settings\n\n| Difficulty | Drain <= 1:00 | 1:00 < Drain < 3:45  | 3:45 <= Drain < 4:45 | Drain >= 4:45  |\n| ---------- | ------------- | -------------------- | -------------------- | -------------- |\n| Kantan     | 9~10          | 8~9                  | 7~8                  | 6~7            |\n| Futsuu     | 8~9           | 7~8                  | 6~7                  | 5~6            |\n| Muzukashii | 7~8           | 6~7                  | 5~6                  | 4~5            |\n| Oni        | 7~8           | 5.5~6.5              | 5~6                  | 4~5            |"
       },
       "templates": {
         "hpMinor": {
@@ -580,6 +620,81 @@
         "Ultra"
       ],
       "beta": false
+    },
+    {
+      "name": "CheckPatternColours",
+      "fullName": "MapsetVerifier.Checks.Taiko.Compose.CheckPatternColours",
+      "checkType": "Beatmap",
+      "category": "Compose",
+      "message": "Complex colour changes in 1/4 patterns",
+      "author": "Greaper",
+      "applicableModes": "Taiko",
+      "documentation": {
+        "Purpose": "Pointing out 1/4 patterns whose colours are too complex for Muzukashiis and Onis.\n\n| Difficulty | Pointed out |\n|---|---|\n| Muzukashii | patterns longer than 3 notes with more than one colour change, or a colour change that isn't at the start or end |\n| Muzukashii | patterns with colour changes at most one beat after each other |\n| Muzukashii | more than 10 patterns with colour changes, if those are more than a quarter of all 1/4 patterns |\n| Oni | patterns longer than 5 notes with more colour changes than half the number of notes |",
+        "Reasoning": "Every colour change in a fast pattern means switching between dons and kats without time to think. Players\nof these difficulties are still learning to do so, and can only read and play simple combinations.\n\nPatterns are notes at most 1/4 apart, where beats are scaled for slow and fast songs, so that 1/2 at 300 BPM\ncounts as 1/4. Drumrolls and spinners end a pattern.\n\nIn a Muzukashii, kdddd and ddddk change colour at the start and the end, while ddkkk and kdddk are too complex.\n\nThe ranking criteria don't say how much is too much for the last three rows of the table, so these limits are\nbased on ranked difficulties and are minor issues. Difficulties whose name doesn't say their level are\nskipped, unless a level is chosen for them."
+      },
+      "templates": {
+        "Muzukashii": {
+          "level": "Warning",
+          "formatString": "{0} 1/4 pattern of {1} notes ({2}) has too many colour changes or one in the middle.",
+          "defaultArguments": [
+            "timestamp -",
+            "count",
+            "colours"
+          ],
+          "cause": "A 1/4 pattern longer than 3 notes has multiple colour changes, or one in the middle, in a Muzukashii.",
+          "ruleIds": [
+            "taiko/muzukashii/1-4-patterns-longer-three"
+          ]
+        },
+        "Conjunction": {
+          "level": "Minor",
+          "formatString": "{0} 1/4 patterns with colour changes ({1}, {2}) in a row.",
+          "defaultArguments": [
+            "timestamp -",
+            "colours",
+            "colours"
+          ],
+          "cause": "Two 1/4 patterns with colour changes are at most one beat apart in a Muzukashii.",
+          "ruleIds": [
+            "taiko/muzukashii/1-4-patterns-one-more"
+          ]
+        },
+        "Sparingly": {
+          "level": "Minor",
+          "formatString": "{0} of {1} 1/4 patterns have colour changes, use sparingly.",
+          "defaultArguments": [
+            "count",
+            "total"
+          ],
+          "cause": "More than 10 of the 1/4 patterns in a Muzukashii, and more than a quarter of them, have colour changes.",
+          "ruleIds": [
+            "taiko/muzukashii/1-4-patterns-one-more"
+          ]
+        },
+        "Oni": {
+          "level": "Minor",
+          "formatString": "{0} 1/4 pattern of {1} notes ({2}) has {3} colour changes.",
+          "defaultArguments": [
+            "timestamp -",
+            "count",
+            "colours",
+            "changes"
+          ],
+          "cause": "A 1/4 pattern longer than 5 notes has more colour changes than half its number of notes in an Oni.",
+          "ruleIds": [
+            "taiko/oni/1-4-patterns-longer-five"
+          ]
+        }
+      },
+      "modes": [
+        "Taiko"
+      ],
+      "difficulties": [
+        "Hard",
+        "Insane"
+      ],
+      "beta": true
     },
     {
       "name": "CheckPatternLength",
@@ -889,6 +1004,42 @@
       "beta": false
     },
     {
+      "name": "CheckComboLength",
+      "fullName": "MapsetVerifier.Checks.Standard.Spread.CheckComboLength",
+      "checkType": "Beatmap",
+      "category": "Spread",
+      "message": "Too long combos",
+      "author": "Greaper",
+      "applicableModes": "Standard",
+      "documentation": {
+        "Purpose": "Pointing out combos of more than 16 objects in Easies and Normals.",
+        "Reasoning": "Combo numbers help newer players count the rhythm and see where a pattern starts. Very long combos make the\nnumbers hard to read and lose that help. Ranked Easies and Normals rarely go above 12 objects in a combo.\n\nCombos that are too short are left to your own judgement, since short combos are often used on purpose to\nfollow the music."
+      },
+      "templates": {
+        "Long": {
+          "level": "Minor",
+          "formatString": "{0} Combo of {1} objects, more than 16.",
+          "defaultArguments": [
+            "timestamp -",
+            "count"
+          ],
+          "cause": "A combo in an Easy or Normal has more than 16 objects.",
+          "ruleIds": [
+            "osu/easy/ensure-combos-not-unreasonably-short",
+            "osu/normal/ensure-combos-not-unreasonably-short"
+          ]
+        }
+      },
+      "modes": [
+        "Standard"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal"
+      ],
+      "beta": true
+    },
+    {
       "name": "CheckHardRockPerfectStacks",
       "fullName": "MapsetVerifier.Checks.Standard.Spread.CheckHardRockPerfectStacks",
       "checkType": "Beatmap",
@@ -931,6 +1082,42 @@
         "Ultra"
       ],
       "beta": false
+    },
+    {
+      "name": "CheckHighSliderVelocity",
+      "fullName": "MapsetVerifier.Checks.Standard.Spread.CheckHighSliderVelocity",
+      "checkType": "Beatmap",
+      "category": "Spread",
+      "message": "Too high slider velocity",
+      "author": "Greaper",
+      "applicableModes": "Standard",
+      "documentation": {
+        "Purpose": "Keeping the slider velocity of Easy and Normal difficulties at 1.3x or lower.",
+        "Reasoning": "Fast sliders are hard to follow for newer players, who are still learning to read and hold sliders.\n\nThe slider velocity here is the base slider velocity from the difficulty settings multiplied by the\ngreen line the slider starts on, so it matches what the player sees."
+      },
+      "templates": {
+        "TooHigh": {
+          "level": "Warning",
+          "formatString": "{0} Slider velocity is {1}x, higher than 1.3x.",
+          "defaultArguments": [
+            "timestamp -",
+            "slider velocity"
+          ],
+          "cause": "A slider in an Easy or Normal difficulty moves faster than 1.3x.",
+          "ruleIds": [
+            "osu/easy/avoid-slider-velocity-above-1",
+            "osu/normal/avoid-slider-velocity-above-1"
+          ]
+        }
+      },
+      "modes": [
+        "Standard"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal"
+      ],
+      "beta": true
     },
     {
       "name": "CheckMultipleReverses",
@@ -980,6 +1167,124 @@
       "beta": false
     },
     {
+      "name": "CheckNormalRhythmPatterns",
+      "fullName": "MapsetVerifier.Checks.Standard.Spread.CheckNormalRhythmPatterns",
+      "checkType": "Beatmap",
+      "category": "Spread",
+      "message": "Too intense 1/2 rhythm for a Normal",
+      "author": "Greaper",
+      "applicableModes": "Standard",
+      "documentation": {
+        "Purpose": "Pointing out 1/2 rhythm in Normals that goes on for longer than newer players can keep up with:\n\n- more than three clicked 1/2 rhythms in a row,\n- more than four 1/2 sliders in a row,\n- long chains of objects with 1/2 gaps between them,\n- long stretches without a 1/1 or longer gap to rest.",
+        "Reasoning": "Players at this level can handle some 1/2, but long runs of it quickly become tiring and hard to read.\nRegular 1/1 gaps give them a moment to recover.\n\nThe rhythm is measured as if the song were 180 BPM, which is what the ranking criteria are written for:\n1/2 at 120 BPM is slow enough to count as 1/1, and 1/1 at 240 BPM is fast enough to count as 1/2.\n\nThe ranking criteria don't say how long a chain of 1/2 gaps may be, so chains are reported from more than\n10 gaps, a little above what ranked Normals use. Stretches without rest are reported from 16 beats, twice the\ntwo measures the ranking criteria ask for, since ranked Normals often go a little over."
+      },
+      "templates": {
+        "Clicked": {
+          "level": "Warning",
+          "formatString": "{0} {1} clicked 1/2 rhythms in a row, more than 3.",
+          "defaultArguments": [
+            "timestamp -",
+            "count"
+          ],
+          "cause": "More than three clicks follow each other 1/2 apart.",
+          "ruleIds": [
+            "osu/normal/avoid-more-three-actively-clicked"
+          ]
+        },
+        "Sliders": {
+          "level": "Warning",
+          "formatString": "{0} {1} 1/2 sliders in a row, more than 4.",
+          "defaultArguments": [
+            "timestamp -",
+            "count"
+          ],
+          "cause": "More than four 1/2 long sliders follow each other with 1/2 gaps.",
+          "ruleIds": [
+            "osu/normal/avoid-more-four-consecutive-1"
+          ]
+        },
+        "Chain": {
+          "level": "Minor",
+          "formatString": "{0} {1} 1/2 gaps in a row between objects.",
+          "defaultArguments": [
+            "timestamp -",
+            "count"
+          ],
+          "cause": "More than 10 objects follow each other with only 1/2 gaps in between.",
+          "ruleIds": [
+            "osu/normal/avoid-long-chains-hit-objects"
+          ]
+        },
+        "Rest": {
+          "level": "Minor",
+          "formatString": "{0} {1} beats without a 1/1 or longer gap.",
+          "defaultArguments": [
+            "timestamp -",
+            "beats"
+          ],
+          "cause": "Objects follow each other for more than 16 beats at 180 BPM without a 1/1 or longer gap.",
+          "ruleIds": [
+            "osu/normal/include-1-1-longer-gap"
+          ]
+        }
+      },
+      "modes": [
+        "Standard"
+      ],
+      "difficulties": [
+        "Normal"
+      ],
+      "beta": true
+    },
+    {
+      "name": "CheckObjectOverlap",
+      "fullName": "MapsetVerifier.Checks.Standard.Spread.CheckObjectOverlap",
+      "checkType": "Beatmap",
+      "category": "Spread",
+      "message": "Overlapping circles, slider heads and slider tails",
+      "author": "Greaper",
+      "applicableModes": "Standard",
+      "documentation": {
+        "Purpose": "Pointing out circles, slider heads and slider tails overlapping each other in Easies and Normals.",
+        "Reasoning": "New players can have a hard time telling overlapping objects apart and seeing which one comes first. If objects\n1/1 apart overlap because of distance snapping, a higher spacing or slider velocity avoids it.\n\nObjects 1/2 apart or less are expected to overlap the object right before them, so those are not reported. Nor\nare visible stacks, objects which only touch at their borders, or objects which are not on screen at the same time. Other\noverlaps, such as with an object further back, are only reported if one covers more than half of the\nother.\n\nRanked maps do this on purpose now and then, so this only points out where to take another look. If it happens\noften in a difficulty, the overlaps are reported together. Difficulties whose name doesn't say their level are\nskipped unless a level was chosen for them."
+      },
+      "templates": {
+        "Overlap": {
+          "level": "Minor",
+          "formatString": "{0} Overlapping circles, slider heads or slider tails.",
+          "defaultArguments": [
+            "timestamp -"
+          ],
+          "cause": "Circles, heads or tails overlap while on screen together, other than visible stacks and objects 1/2 or less after each other.",
+          "ruleIds": [
+            "osu/easy/avoid-overlapping-circles-slider-heads",
+            "osu/normal/avoid-overlapping-circles-slider-heads"
+          ]
+        },
+        "Many": {
+          "level": "Minor",
+          "formatString": "{0} Objects overlap in {1} places, starting with these.",
+          "defaultArguments": [
+            "timestamps",
+            "count"
+          ],
+          "cause": "Same as the other check, but with more than 5 overlaps in the difficulty.",
+          "ruleIds": [
+            "osu/easy/avoid-overlapping-circles-slider-heads",
+            "osu/normal/avoid-overlapping-circles-slider-heads"
+          ]
+        }
+      },
+      "modes": [
+        "Standard"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal"
+      ],
+      "beta": true
+    },
+    {
       "name": "CheckShortSliders",
       "fullName": "MapsetVerifier.Checks.Standard.Spread.CheckShortSliders",
       "checkType": "Beatmap",
@@ -1013,6 +1318,83 @@
         "Easy"
       ],
       "beta": false
+    },
+    {
+      "name": "CheckSliderBodyOverlap",
+      "fullName": "MapsetVerifier.Checks.Standard.Spread.CheckSliderBodyOverlap",
+      "checkType": "Beatmap",
+      "category": "Spread",
+      "message": "Fully overlapped slider bodies",
+      "author": "Greaper",
+      "applicableModes": "Standard",
+      "documentation": {
+        "Purpose": "Pointing out sliders whose body is completely hidden under a slider played shortly before, such as a slider\ngoing back along the same path.",
+        "Reasoning": "Earlier objects are shown on top of later ones. When the body of a slider is covered by one before it, only\nits ends can be seen, which makes it look like a circle until the first slider is gone.\n\nEasies should keep more than 4 beats between such sliders, Normals 3 beats, Hards 2 beats and Insanes half a\nbeat, counted from the end of the first slider to the start of the second. Beats are measured as if the song\nwere 180 BPM, which is what the ranking criteria are written for.\n\nSliders which are partly visible are not reported, nor are sliders stacked on a slider with the same shape or\nsliders that only appear after the first one is gone. Difficulties whose name doesn't say their level are\nskipped unless a level was chosen for them."
+      },
+      "templates": {
+        "Overlap": {
+          "level": "Warning",
+          "formatString": "{0} Slider body is fully covered by a slider ending {1} beats earlier (min {2}).",
+          "defaultArguments": [
+            "timestamp -",
+            "beats",
+            "limit"
+          ],
+          "cause": "The whole body of a slider lies on one that ends at most 4, 3, 2 or half a beat earlier (at 180 BPM), for E/N/H/I respectively.",
+          "ruleIds": [
+            "osu/easy/avoid-fully-overlapping-slider-bodies",
+            "osu/normal/avoid-fully-overlapping-slider-bodies",
+            "osu/hard/avoid-fully-overlapping-slider-bodies",
+            "osu/insane/avoid-fully-overlapping-slider-bodies"
+          ]
+        }
+      },
+      "modes": [
+        "Standard"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "beta": true
+    },
+    {
+      "name": "CheckSliderVelocityChanges",
+      "fullName": "MapsetVerifier.Checks.Standard.Spread.CheckSliderVelocityChanges",
+      "checkType": "Beatmap",
+      "category": "Spread",
+      "message": "Frequent slider velocity changes",
+      "author": "Greaper",
+      "applicableModes": "Standard",
+      "documentation": {
+        "Purpose": "Pointing out Easies and Normals whose slider velocity changes often, more than 8 times a minute in an Easy\nor 12 times a minute in a Normal.",
+        "Reasoning": "Newer players judge how long to hold a slider by how fast it moves. When that speed keeps changing, they\ncan't rely on it. Only changes between one slider and the next count, so green lines that only change\nhit sound volume don't.\n\nRanked Easies rarely change it more than twice a minute, and ranked Normals more than five times."
+      },
+      "templates": {
+        "Frequent": {
+          "level": "Minor",
+          "formatString": "Slider velocity changes {0} times a minute, more than {1}.",
+          "defaultArguments": [
+            "count",
+            "limit"
+          ],
+          "cause": "The slider velocity changes between sliders more often than ranked lower difficulties do.",
+          "ruleIds": [
+            "osu/easy/frequently-manipulating-slider-velocity-discouraged",
+            "osu/normal/frequently-manipulating-slider-velocity-discouraged"
+          ]
+        }
+      },
+      "modes": [
+        "Standard"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal"
+      ],
+      "beta": true
     },
     {
       "name": "CheckSpaceVariation",
@@ -1219,6 +1601,74 @@
       "beta": false
     },
     {
+      "name": "CheckStackRhythmSwitching",
+      "fullName": "MapsetVerifier.Checks.Standard.Spread.CheckStackRhythmSwitching",
+      "checkType": "Beatmap",
+      "category": "Spread",
+      "message": "Switching between 1/1 and 1/2 stacks",
+      "author": "Greaper",
+      "applicableModes": "Standard",
+      "documentation": {
+        "Purpose": "Pointing out places in Normals that keep switching between 1/1 and 1/2 stacks.",
+        "Reasoning": "Stacks look the same whether their objects are 1/1 or 1/2 apart. Switching back and forth between the two makes\nnewer players guess the rhythm.\n\nA place is reported once the stacks switch from one to the other and back again, with at most 16 beats between\none stack and the next. The rhythm is measured as if the song were 180 BPM, which is what the ranking criteria\nare written for: 1/2 at 120 BPM is slow enough to count as 1/1."
+      },
+      "templates": {
+        "Switching": {
+          "level": "Warning",
+          "formatString": "{0} Stacks switch between 1/1 and 1/2 {1} times.",
+          "defaultArguments": [
+            "timestamp -",
+            "count"
+          ],
+          "cause": "Stacks close to each other switch between 1/1 and 1/2, and then back again.",
+          "ruleIds": [
+            "osu/normal/stacks-acceptable-but-avoid-switching"
+          ]
+        }
+      },
+      "modes": [
+        "Standard"
+      ],
+      "difficulties": [
+        "Normal"
+      ],
+      "beta": true
+    },
+    {
+      "name": "CheckStreamLength",
+      "fullName": "MapsetVerifier.Checks.Standard.Spread.CheckStreamLength",
+      "checkType": "Beatmap",
+      "category": "Spread",
+      "message": "Too long streams for a Hard",
+      "author": "Greaper",
+      "applicableModes": "Standard",
+      "documentation": {
+        "Purpose": "Pointing out streams of more than 5 notes in Hards.",
+        "Reasoning": "Players at this level are still getting used to 1/4, and longer streams take more stamina and accuracy than\nthey usually have.\n\nA stream here is a run of objects whose starts are closer than 1/2 apart, measured as if the song were 180 BPM,\nwhich is what the ranking criteria are written for. At lower tempos 1/4 is slower and doesn't count as a\nstream, and at higher tempos 1/3 does."
+      },
+      "templates": {
+        "Stream": {
+          "level": "Warning",
+          "formatString": "{0} Stream of {1} notes, more than 5.",
+          "defaultArguments": [
+            "timestamp -",
+            "count"
+          ],
+          "cause": "More than 5 objects follow each other faster than 1/2 apart.",
+          "ruleIds": [
+            "osu/hard/avoid-streams-made-more-5"
+          ]
+        }
+      },
+      "modes": [
+        "Standard"
+      ],
+      "difficulties": [
+        "Hard"
+      ],
+      "beta": true
+    },
+    {
       "name": "CheckSkinningStandard",
       "fullName": "MapsetVerifier.Checks.Standard.Skinning.CheckSkinningStandard",
       "checkType": "BeatmapSet",
@@ -1344,7 +1794,7 @@
       "applicableModes": "Standard",
       "documentation": {
         "Purpose": "Preventing difficulties from straying far outside of the recommended\nAR/OD/HP/CS guideline ranges present in the ranking criteria.",
-        "Reasoning": "                    Settings that are far outside of the guideline range for a difficulty's\n                    name can cause gameplay expectations to not line up with the actual\n                    difficulty of the map, so make sure to apply your own judgment as well.\n\n### Recommended settings\n\n| Difficulty | AR | OD | HP | CS |\n|---|---|---|---|---|\n| Easy | 5 or lower | 1~3 | 1~3 | 4 or lower |\n| Normal | 4~6 | 3~5 | 3~5 | 5 or lower |\n| Hard | 6~8 | 5~7 | 4~6 | 6 or lower |\n| Insane | 7~9.3 | 7~9 | 5~8 | 7 or lower |\n| Expert | 8 or higher | 8 or higher | 5 or higher | 7 or lower |"
+        "Reasoning": "Settings that are far outside of the guideline range for a difficulty's\nname can cause gameplay expectations to not line up with the actual\ndifficulty of the map, so make sure to apply your own judgment as well.\n\n### Recommended settings\n\n| Difficulty | AR | OD | HP | CS |\n|---|---|---|---|---|\n| Easy | 5 or lower | 1~3 | 1~3 | 4 or lower |\n| Normal | 4~6 | 3~5 | 3~5 | 5 or lower |\n| Hard | 6~8 | 5~7 | 4~6 | 6 or lower |\n| Insane | 7~9.3 | 7~9 | 5~8 | 7 or lower |\n| Expert | 8 or higher | 8 or higher | 5 or higher | 7 or lower |"
       },
       "templates": {
         "outOfRange": {
@@ -1389,6 +1839,47 @@
         "Expert"
       ],
       "beta": false
+    },
+    {
+      "name": "CheckLoudSliderTicks",
+      "fullName": "MapsetVerifier.Checks.Standard.HitSounds.CheckLoudSliderTicks",
+      "checkType": "Beatmap",
+      "category": "Hit Sounds",
+      "message": "Loud slider tick hitsounds",
+      "author": "Greaper",
+      "applicableModes": "Standard",
+      "documentation": {
+        "Purpose": "Pointing out custom slider tick sounds that are as loud as the regular hitsounds.",
+        "Reasoning": "Players don't do anything for slider ticks, so a sound as loud as a hitsound feels out of place there. This is\nespecially jarring when it only happens once or twice in a difficulty.\n\nThe loudness of a tick, with its volume taken into account, is compared to the loudest hitsound on the head,\nreverses and tail of its slider. Ticks at 75% or more are reported. Only custom sounds can be compared, so\nsliders using the hitsounds of the player's own skin are left out."
+      },
+      "templates": {
+        "Loud": {
+          "level": "Warning",
+          "formatString": "{0} Slider tick \"{1}\" is up to {2}% as loud as its slider's hitsounds, used {3} time(s).",
+          "defaultArguments": [
+            "timestamp -",
+            "file name",
+            "percent",
+            "amount"
+          ],
+          "cause": "A custom slider tick sound is at least 75% as loud as the hitsounds of the slider it's on.",
+          "ruleIds": [
+            "osu/hard/slider-tick-hitsounds-discouraged",
+            "osu/insane/slider-tick-hitsounds-discouraged",
+            "osu/expert/slider-tick-hitsounds-discouraged"
+          ]
+        }
+      },
+      "modes": [
+        "Standard"
+      ],
+      "difficulties": [
+        "Hard",
+        "Insane",
+        "Expert",
+        "Ultra"
+      ],
+      "beta": true
     },
     {
       "name": "CheckAbnormalSpacing",
@@ -1783,6 +2274,76 @@
       "beta": false
     },
     {
+      "name": "CheckReverseArrowDirection",
+      "fullName": "MapsetVerifier.Checks.Standard.Compose.CheckReverseArrowDirection",
+      "checkType": "Beatmap",
+      "category": "Compose",
+      "message": "Reverse arrows not following the slider path",
+      "author": "Greaper",
+      "applicableModes": "Standard",
+      "documentation": {
+        "Purpose": "Preventing reverse arrows from pointing somewhere else than where the slider goes.",
+        "Reasoning": "A reverse arrow shows the player which way the slider continues. The game points it along the very last piece\nof the slider, so a tiny hook hidden beneath the arrow is enough to turn it the wrong way, while the slider\nlooks the same otherwise.\n\nThe direction of the arrow is compared with where the slider comes out from beneath it, both at three quarters\nof the circle radius and at the edge of the circle. Arrows more than 45 degrees off at both are reported.\nSliders that stay beneath the circle are left out, since there is no visible path to follow.\n\nArrows at most 60 degrees off are only reported as minor, as are those at most 90 degrees off on sliders so\nshort or curled up that the circles at both ends overlap. Whether those follow the path is up to judgement.\n\nThis is a rule for Easy, Normal and Hard, and a guideline above that."
+      },
+      "templates": {
+        "Rule": {
+          "level": "Problem",
+          "formatString": "{0} Reverse arrow is {1}° off the slider path.",
+          "defaultArguments": [
+            "timestamp -",
+            "angle"
+          ],
+          "cause": "A reverse arrow points clearly away from the visible slider path, in an Easy, Normal or Hard.",
+          "ruleIds": [
+            "osu/easy/not-use-slider-reverse-arrows",
+            "osu/normal/not-use-slider-reverse-arrows",
+            "osu/hard/not-use-slider-reverse-arrows"
+          ]
+        },
+        "Guideline": {
+          "level": "Warning",
+          "formatString": "{0} Reverse arrow is {1}° off the slider path.",
+          "defaultArguments": [
+            "timestamp -",
+            "angle"
+          ],
+          "cause": "Same as the first check, but for difficulties above Hard or with an unknown level.",
+          "ruleIds": [
+            "osu/insane/avoid-slider-reverse-arrows-not",
+            "osu/expert/avoid-slider-reverse-arrows-not"
+          ]
+        },
+        "Doubtful": {
+          "level": "Minor",
+          "formatString": "{0} Reverse arrow is {1}° off the slider path, ensure it's clear.",
+          "defaultArguments": [
+            "timestamp -",
+            "angle"
+          ],
+          "cause": "A reverse arrow points more than 45 degrees away from the visible slider path, but it's close to that limit or the slider barely comes out from beneath the arrow.",
+          "ruleIds": [
+            "osu/easy/not-use-slider-reverse-arrows",
+            "osu/normal/not-use-slider-reverse-arrows",
+            "osu/hard/not-use-slider-reverse-arrows",
+            "osu/insane/avoid-slider-reverse-arrows-not",
+            "osu/expert/avoid-slider-reverse-arrows-not"
+          ]
+        }
+      },
+      "modes": [
+        "Standard"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard",
+        "Insane",
+        "Expert",
+        "Ultra"
+      ],
+      "beta": true
+    },
+    {
       "name": "CheckSliderOnlySections",
       "fullName": "MapsetVerifier.Checks.Standard.Compose.CheckSliderOnlySections",
       "checkType": "Beatmap",
@@ -1844,7 +2405,9 @@
           "cause": "Wrongly normalized uninherited timing line.",
           "ruleIds": [
             "mania/easy/scroll-normalisation-done-beatmaps-variable",
-            "mania/normal/scroll-normalisation-done-beatmaps-variable"
+            "mania/normal/scroll-normalisation-done-beatmaps-variable",
+            "mania/easy/slider-velocity-changes-alter-scrolling",
+            "mania/normal/slider-velocity-changes-alter-scrolling"
           ]
         }
       },
@@ -1856,6 +2419,88 @@
         "Normal"
       ],
       "beta": false
+    },
+    {
+      "name": "CheckManiaKiaiSpam",
+      "fullName": "MapsetVerifier.Checks.Mania.Timing.CheckManiaKiaiSpam",
+      "checkType": "Beatmap",
+      "category": "Timing",
+      "message": "Many short kiai sections",
+      "author": "Greaper",
+      "applicableModes": "Mania",
+      "documentation": {
+        "Purpose": "Pointing out difficulties with 4 or more kiai sections that last for one measure or less.",
+        "Reasoning": "Kiai turning on and off all the time can be distracting and get in the way of playing.\n\nA few short kiai sections to emphasise a part of the song are fine."
+      },
+      "templates": {
+        "Short": {
+          "level": "Warning",
+          "formatString": "{0} First of {1} kiai sections that last for one measure or less.",
+          "defaultArguments": [
+            "timestamp -",
+            "count"
+          ],
+          "cause": "4 or more kiai sections last for one measure or less.",
+          "ruleIds": [
+            "mania/avoid-spamming-short-kiai-time"
+          ]
+        }
+      },
+      "modes": [
+        "Mania"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard",
+        "Insane",
+        "Expert",
+        "Ultra"
+      ],
+      "beta": true
+    },
+    {
+      "name": "CheckManiaScrollSpeed",
+      "fullName": "MapsetVerifier.Checks.Mania.Timing.CheckManiaScrollSpeed",
+      "checkType": "Beatmap",
+      "category": "Timing",
+      "message": "Long-term scroll speed outside the guideline range",
+      "author": "Greaper",
+      "applicableModes": "Mania",
+      "documentation": {
+        "Purpose": "Pointing out sections of at least 8 beats with notes that scroll faster or slower than the ranking criteria\nallow for the difficulty:\n\n| Difficulty | Range |\n|---|---|\n| Normal | 0.90x to 1.05x |\n| Hard | 0.80x to 1.10x |\n| Insane | 0.70x to 1.10x |\n| Expert | 0.60x to 1.10x |",
+        "Reasoning": "Players set their scroll speed to what they can read. Long sections at a very different speed make them\nread the map at a speed they didn't pick.\n\nThe scroll speed is compared to the main BPM of the map, so green lines that normalise other BPMs back to\n1.0x don't count as changes. Short slider velocity gimmicks are left to your own judgement."
+      },
+      "templates": {
+        "Range": {
+          "level": "Warning",
+          "formatString": "{0} Scrolls at {1}x for {2} beats, outside {3}x to {4}x.",
+          "defaultArguments": [
+            "timestamp -",
+            "multiplier",
+            "beats",
+            "min",
+            "max"
+          ],
+          "cause": "A long section with notes scrolls faster or slower than the difficulty allows.",
+          "ruleIds": [
+            "mania/normal/long-term-slider-velocity-changes",
+            "mania/hard/long-term-slider-velocity-changes",
+            "mania/insane/long-term-slider-velocity-changes",
+            "mania/expert/long-term-slider-velocity-changes"
+          ]
+        }
+      },
+      "modes": [
+        "Mania"
+      ],
+      "difficulties": [
+        "Normal",
+        "Hard",
+        "Insane",
+        "Expert"
+      ],
+      "beta": true
     },
     {
       "name": "CheckVariableBpm",
@@ -2083,6 +2728,189 @@
       "beta": false
     },
     {
+      "name": "CheckKeyModeNaming",
+      "fullName": "MapsetVerifier.Checks.Mania.Settings.CheckKeyModeNaming",
+      "checkType": "BeatmapSet",
+      "category": "Settings",
+      "message": "Key mode in difficulty names",
+      "author": "Greaper",
+      "applicableModes": "Mania",
+      "documentation": {
+        "Purpose": "Making sure difficulty names show their key mode or playstyle only when a set needs it.\n\nA set needs it when it has more than one key mode or playstyle, such as 4K and 7K, or a key count above 10.\nThen every difficulty name has to show its own, like \"[7K] Hard\". Otherwise no difficulty name should show one.",
+        "Reasoning": "In sets with several key modes, the names are the only way to tell difficulties apart before playing them.\nIn sets with only one key mode, the marker adds nothing, and the key count is already shown in-game."
+      },
+      "templates": {
+        "Missing": {
+          "level": "Problem",
+          "formatString": "\"{0}\" should show its key mode, {1}, because {2}.",
+          "defaultArguments": [
+            "difficulty name",
+            "key mode",
+            "reason"
+          ],
+          "cause": "The set has several key modes or a key count above 10, but a difficulty name doesn't show its key mode.",
+          "ruleIds": [
+            "mania/beatmap-includes-key-counts-above"
+          ]
+        },
+        "Wrong": {
+          "level": "Problem",
+          "formatString": "\"{0}\" shows {1}, but is played in {2}.",
+          "defaultArguments": [
+            "difficulty name",
+            "marker",
+            "key mode"
+          ],
+          "cause": "A difficulty name shows a different key mode than the difficulty is played in.",
+          "ruleIds": [
+            "mania/beatmap-includes-key-counts-above"
+          ]
+        },
+        "Unneeded": {
+          "level": "Problem",
+          "formatString": "\"{0}\" shows its key mode, {1}, while every difficulty is {2}.",
+          "defaultArguments": [
+            "difficulty name",
+            "marker",
+            "key mode"
+          ],
+          "cause": "The set has a single key mode of 10 keys or less, but a difficulty name shows its key mode.",
+          "ruleIds": [
+            "mania/beatmap-includes-key-counts-above"
+          ]
+        }
+      },
+      "modes": [
+        "Mania"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard",
+        "Insane",
+        "Expert",
+        "Ultra"
+      ],
+      "beta": true
+    },
+    {
+      "name": "CheckPlaystyleTags",
+      "fullName": "MapsetVerifier.Checks.Mania.Settings.CheckPlaystyleTags",
+      "checkType": "Beatmap",
+      "category": "Settings",
+      "message": "Playstyle missing from the tags",
+      "author": "Greaper",
+      "applicableModes": "Mania",
+      "documentation": {
+        "Purpose": "Making sure the tags name every playstyle that isn't standard, such as DP or 10K2S.\n\nA difficulty with more than 10 keys always has such a playstyle. If its name doesn't say which one,\na tag for any playstyle with that key count is enough.\n\nWith 10 keys or less, only a name like \"7K+1\" shows that the playstyle isn't standard. For those,\nsee the check for the special style and N+1 tag.",
+        "Reasoning": "Players search for a playstyle by its tag. The key count alone doesn't say how the keys are meant to\nbe played."
+      },
+      "templates": {
+        "Missing": {
+          "level": "Problem",
+          "formatString": "The tags don't include the playstyle of this difficulty, {0}.",
+          "defaultArguments": [
+            "playstyle"
+          ],
+          "cause": "A difficulty has a playstyle that isn't standard, and the tags don't include that playstyle.",
+          "ruleIds": [
+            "mania/non-standard-playstyle-present-beatmap"
+          ]
+        }
+      },
+      "modes": [
+        "Mania"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard",
+        "Insane",
+        "Expert",
+        "Ultra"
+      ],
+      "beta": true
+    },
+    {
+      "name": "CheckSpecialStyle",
+      "fullName": "MapsetVerifier.Checks.Mania.Settings.CheckSpecialStyle",
+      "checkType": "BeatmapSet",
+      "category": "Settings",
+      "message": "Special style and N+1 tag",
+      "author": "Greaper",
+      "applicableModes": "Mania",
+      "documentation": {
+        "Purpose": "Making sure N+1 difficulties, like 7K+1, have the special style option enabled and the \"N+1\" tag.\n\nA difficulty counts as N+1 when its name says so, as in \"7K+1\" or \"7+1K\". The key count can't\ntell, since 8 keys can be played either way. If only the option or only the tag is there, the two\ncontradict each other, and one of them has to change.\n\nThe option must stay off with 10 keys or more.",
+        "Reasoning": "In N+1, the leftmost column is mapped separately from the others. The option marks which difficulties\nare made that way, and the tag lets players search for them.\n\nIf the option is on without the tag, add the tag if the difficulty is N+1, or turn the option off otherwise."
+      },
+      "templates": {
+        "Not Enabled": {
+          "level": "Problem",
+          "formatString": "Named {0}, but special style is off.",
+          "defaultArguments": [
+            "playstyle"
+          ],
+          "cause": "A difficulty below 10 keys is named as N+1, but doesn't have the special style option enabled.",
+          "ruleIds": [
+            "mania/difficulties-using-n-1-playstyle"
+          ]
+        },
+        "Missing Tag": {
+          "level": "Problem",
+          "formatString": "Named {0}, but \"N+1\" isn't in the tags.",
+          "defaultArguments": [
+            "playstyle"
+          ],
+          "cause": "A difficulty below 10 keys is named as N+1, but the tags don't include \"N+1\".",
+          "ruleIds": [
+            "mania/difficulties-using-n-1-playstyle",
+            "mania/non-standard-playstyle-present-beatmap"
+          ]
+        },
+        "Too Many Keys": {
+          "level": "Problem",
+          "formatString": "Special style is on with {0} keys, must be off from 10 keys.",
+          "defaultArguments": [
+            "keys"
+          ],
+          "cause": "A difficulty with 10 keys or more has the special style option enabled.",
+          "ruleIds": [
+            "mania/difficulties-using-n-1-playstyle"
+          ]
+        },
+        "Enabled Without Tag": {
+          "level": "Warning",
+          "formatString": "Special style is on, but \"N+1\" isn't in the tags.",
+          "defaultArguments": [],
+          "cause": "A difficulty below 10 keys has the special style option enabled, but neither its name nor the tags say N+1.",
+          "ruleIds": [
+            "mania/difficulties-using-n-1-playstyle"
+          ]
+        },
+        "Tag Without Enabled": {
+          "level": "Warning",
+          "formatString": "\"N+1\" is in the tags, but special style is off everywhere.",
+          "defaultArguments": [],
+          "cause": "The tags include \"N+1\", but no difficulty is named as N+1 or has the special style option enabled.",
+          "ruleIds": [
+            "mania/difficulties-using-n-1-playstyle"
+          ]
+        }
+      },
+      "modes": [
+        "Mania"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard",
+        "Insane",
+        "Expert",
+        "Ultra"
+      ],
+      "beta": true
+    },
+    {
       "name": "CheckDoubleHitSounds",
       "fullName": "MapsetVerifier.Checks.Mania.HitSounds.CheckDoubleHitSounds",
       "checkType": "Beatmap",
@@ -2228,6 +3056,48 @@
       "beta": false
     },
     {
+      "name": "CheckManiaStoryHitSounds",
+      "fullName": "MapsetVerifier.Checks.Mania.HitSounds.CheckManiaStoryHitSounds",
+      "checkType": "BeatmapSet",
+      "category": "Hit Sounds",
+      "message": "Storyboarded hit sounds where a note could play them",
+      "author": "Greaper",
+      "applicableModes": "Mania",
+      "documentation": {
+        "Purpose": "Finding storyboarded hit sounds that are about as loud as the notes or louder, at a time where a\nnote without any hit sound of its own could play them instead.",
+        "Reasoning": "Storyboarded hit sounds play no matter what the player does. When they are as loud as the notes, they\ncan drown out the feedback of the notes, so hit sounds belong on a note where possible.",
+        "Exceptions": "Samples are fine when there is no note left to play them, as is common in low difficulties. One\nnote of each chord is kept for the hit normal, unless a note with another hit sound already plays it.\n\nKeysounded difficulties, where at least half of the notes play a file of their own, are left out."
+      },
+      "templates": {
+        "Could Be On Note": {
+          "level": "Warning",
+          "formatString": "{0} {1} storyboarded hit sound{2} could be on a note, such as \"{3}\".",
+          "defaultArguments": [
+            "timestamps -",
+            "amount",
+            "s",
+            "sample"
+          ],
+          "cause": "A storyboarded hit sound is about as loud as the notes at the same time or louder, and one of those notes has no hit sound of its own.",
+          "ruleIds": [
+            "mania/avoid-using-storyboard-sampled-hitsounds"
+          ]
+        }
+      },
+      "modes": [
+        "Mania"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard",
+        "Insane",
+        "Expert",
+        "Ultra"
+      ],
+      "beta": true
+    },
+    {
       "name": "CheckMissingHitSoundFiles",
       "fullName": "MapsetVerifier.Checks.Mania.HitSounds.CheckMissingHitSoundFiles",
       "checkType": "BeatmapSet",
@@ -2332,6 +3202,341 @@
         "Ultra"
       ],
       "beta": false
+    },
+    {
+      "name": "CheckManiaColumnPatterns",
+      "fullName": "MapsetVerifier.Checks.Mania.Compose.CheckManiaColumnPatterns",
+      "checkType": "Beatmap",
+      "category": "Compose",
+      "message": "Strenuous anchors, jacks or trills for the difficulty",
+      "author": "Greaper",
+      "applicableModes": "Mania",
+      "documentation": {
+        "Purpose": "Pointing out column patterns that the ranking criteria consider too strenuous for lower difficulties.\nAn anchor is a column hit on every other note of a stream, a jack is the same column hit on notes right\nafter each other, and a trill alternates between the same two columns.\n\n| Difficulty | Pointed out |\n|---|---|\n| Normal | anchors of more than 5 notes in 1/2 streams, 1/4 jacks |\n| Hard | anchors of 5 or more notes in 1/4 streams, 1/4 jacks of 3 or more notes, trills of more than 9 notes |",
+        "Reasoning": "These patterns put the strain on one or two fingers. Players of lower difficulties don't have the stamina\nor finger independence for long runs of them yet.\n\nSnaps are counted in beats of the song. Following the Scaling BPM page, from 240 BPM a beat counts double\nand below 120 BPM it counts half.\n\nThe ranking criteria ask Normals to avoid anchors of 3 or more notes, but ranked Normals use short anchors\nso often that only anchors of more than 5 notes are pointed out. Hards may use 1/4 minijacks with rest around\nthem, so only jacks of 3 or more notes are pointed out there. Both are minor issues."
+      },
+      "templates": {
+        "Anchor": {
+          "level": "Minor",
+          "formatString": "{0} Anchor of {1} notes, {2} or more.",
+          "defaultArguments": [
+            "timestamp -",
+            "count",
+            "limit"
+          ],
+          "cause": "A column is hit on every other note of a stream too many times in a row.",
+          "ruleIds": [
+            "mania/normal/avoid-anchors-consisting-three-more",
+            "mania/hard/avoid-anchors-consisting-five-more"
+          ]
+        },
+        "Jack": {
+          "level": "Warning",
+          "formatString": "{0} 1/4 jack of {1} notes.",
+          "defaultArguments": [
+            "timestamp -",
+            "count"
+          ],
+          "cause": "The same column is hit 1/4 apart in a Normal.",
+          "ruleIds": [
+            "mania/normal/avoid-using-1-4-minijacks"
+          ]
+        },
+        "JackMinor": {
+          "level": "Minor",
+          "formatString": "{0} 1/4 jack of {1} notes.",
+          "defaultArguments": [
+            "timestamp -",
+            "count"
+          ],
+          "cause": "The same column is hit 3 or more times 1/4 apart in a Hard.",
+          "ruleIds": [
+            "mania/hard/1-4-jack-usage-discouraged"
+          ]
+        },
+        "Trill": {
+          "level": "Warning",
+          "formatString": "{0} Trill of {1} notes, more than 9.",
+          "defaultArguments": [
+            "timestamp -",
+            "count"
+          ],
+          "cause": "More than 9 notes alternate between the same two columns in a Hard.",
+          "ruleIds": [
+            "mania/hard/avoid-using-more-9-consecutive"
+          ]
+        }
+      },
+      "modes": [
+        "Mania"
+      ],
+      "difficulties": [
+        "Normal",
+        "Hard"
+      ],
+      "beta": true
+    },
+    {
+      "name": "CheckManiaLongNotes",
+      "fullName": "MapsetVerifier.Checks.Mania.Compose.CheckManiaLongNotes",
+      "checkType": "Beatmap",
+      "category": "Compose",
+      "message": "Too short or tightly released long notes",
+      "author": "Greaper",
+      "applicableModes": "Mania",
+      "documentation": {
+        "Purpose": "Pointing out long notes that are too hard to release for lower difficulties. In 7 key Normals, long notes\nheld together in neighbouring columns should also be released together.\n\n| Difficulty | Held at least | Releases at least apart |\n|---|---|---|\n| Easy | 1/1 | 1/1 |\n| Normal | 1/2 | 1/2 |\n| Hard | 1/4 | |",
+        "Reasoning": "Releasing on time is harder than pressing, and releasing different fingers shortly after each other needs a\nlevel of finger independence players of lower difficulties don't have yet.\n\nSnaps are counted in beats of the song. Following the Scaling BPM page, from 240 BPM a beat counts double\nand below 120 BPM it counts half."
+      },
+      "templates": {
+        "Short": {
+          "level": "Warning",
+          "formatString": "{0} Long note held for less than {1}.",
+          "defaultArguments": [
+            "timestamp -",
+            "snap"
+          ],
+          "cause": "A long note is shorter than the difficulty allows.",
+          "ruleIds": [
+            "mania/easy/long-notes-held-least-one",
+            "mania/normal/long-notes-held-least-1",
+            "mania/hard/long-notes-held-least-1"
+          ]
+        },
+        "Release": {
+          "level": "Warning",
+          "formatString": "{0} Long notes released less than {1} apart.",
+          "defaultArguments": [
+            "timestamp -",
+            "snap"
+          ],
+          "cause": "Two long notes end at different times that are closer than the difficulty allows.",
+          "ruleIds": [
+            "mania/easy/long-note-releases-least-one",
+            "mania/normal/long-note-releases-least-1"
+          ]
+        },
+        "Adjacent": {
+          "level": "Warning",
+          "formatString": "{0} Neighbouring long notes are released at different times.",
+          "defaultArguments": [
+            "timestamp -"
+          ],
+          "cause": "Two long notes in neighbouring columns of a 7 key Normal overlap but end apart.",
+          "ruleIds": [
+            "mania/normal/long-notes-played-adjacent-keys"
+          ]
+        }
+      },
+      "modes": [
+        "Mania"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard"
+      ],
+      "beta": true
+    },
+    {
+      "name": "CheckManiaRhythmPatterns",
+      "fullName": "MapsetVerifier.Checks.Mania.Compose.CheckManiaRhythmPatterns",
+      "checkType": "Beatmap",
+      "category": "Compose",
+      "message": "Too dense rhythm patterns for the difficulty",
+      "author": "Greaper",
+      "applicableModes": "Mania",
+      "documentation": {
+        "Purpose": "Pointing out rhythm that the ranking criteria consider too demanding for lower difficulties:\n\n| Difficulty | Pointed out |\n|---|---|\n| Easy | 1/4 or faster notes in a row, more than 5 notes in a row at 1/2, chords inside 1/2 patterns |\n| Normal | 1/6 or faster notes in a row, more than 5 notes in a row at 1/4, chords inside 1/4 patterns |\n| Hard | more than 4 notes in a row at 1/8 (3 grace notes are fine), chords inside 1/6 streams |\n| Insane | chords inside 1/8 streams |",
+        "Reasoning": "Each difficulty level has rhythms its players can keep up with. Chords at the start or end of a pattern are\nfine, but chords in the middle of one break the flow of the hands.\n\nSnaps are counted in beats of the song. Following the Scaling BPM page, from 240 BPM a beat counts double\n(1/2 is as dense as 1/4) and below 120 BPM it counts half.\n\nRanked Easies often put chords in 1/2 patterns, ranked Hards use short 1/8 runs, and ranked Insanes use\nchords in 1/8 streams, so those are only minor issues."
+      },
+      "templates": {
+        "Snap": {
+          "level": "Warning",
+          "formatString": "{0} {1} notes in a row at {2} or faster.",
+          "defaultArguments": [
+            "timestamp -",
+            "count",
+            "snap"
+          ],
+          "cause": "Notes follow each other at a snap that is too fast for the difficulty.",
+          "ruleIds": [
+            "mania/easy/note-snappings-consecutive-1-4",
+            "mania/normal/note-snappings-consecutive-1-6"
+          ]
+        },
+        "SnapMinor": {
+          "level": "Minor",
+          "formatString": "{0} {1} notes in a row at {2} or faster.",
+          "defaultArguments": [
+            "timestamp -",
+            "count",
+            "snap"
+          ],
+          "cause": "More than 4 notes follow each other at 1/8 or faster in a Hard.",
+          "ruleIds": [
+            "mania/hard/note-snappings-consecutive-1-8"
+          ]
+        },
+        "Run": {
+          "level": "Warning",
+          "formatString": "{0} {1} notes in a row at {2}, more than 5.",
+          "defaultArguments": [
+            "timestamp -",
+            "count",
+            "snap"
+          ],
+          "cause": "More than 5 notes follow each other at 1/2 in an Easy, or at 1/4 in a Normal.",
+          "ruleIds": [
+            "mania/easy/avoid-using-more-5-consecutive",
+            "mania/normal/avoid-using-more-5-consecutive"
+          ]
+        },
+        "Chord": {
+          "level": "Warning",
+          "formatString": "{0} Chord in the middle of a {1} pattern.",
+          "defaultArguments": [
+            "timestamp -",
+            "snap"
+          ],
+          "cause": "A chord is used inside a pattern rather than at its start or end.",
+          "ruleIds": [
+            "mania/normal/avoid-using-chords-during-consecutive",
+            "mania/hard/avoid-using-chords-middle-1"
+          ]
+        },
+        "ChordMinor": {
+          "level": "Minor",
+          "formatString": "{0} Chord in the middle of a {1} pattern.",
+          "defaultArguments": [
+            "timestamp -",
+            "snap"
+          ],
+          "cause": "A chord is used inside a 1/2 pattern in an Easy, or a 1/8 stream in an Insane.",
+          "ruleIds": [
+            "mania/easy/avoid-using-chords-during-consecutive",
+            "mania/insane/avoid-using-chords-middle-1"
+          ]
+        }
+      },
+      "modes": [
+        "Mania"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "beta": true
+    },
+    {
+      "name": "CheckManiaShieldsAndBrackets",
+      "fullName": "MapsetVerifier.Checks.Mania.Compose.CheckManiaShieldsAndBrackets",
+      "checkType": "Beatmap",
+      "category": "Compose",
+      "message": "1/4 shields or brackets",
+      "author": "Greaper",
+      "applicableModes": "Mania",
+      "documentation": {
+        "Purpose": "Pointing out patterns in Normals that the ranking criteria consider too hard to coordinate at this level:\n\n| Pattern | What it is |\n|---|---|\n| 1/4 shield | a note in the same column, 1/4 or less before a long note |\n| 1/4 bracket | trills between neighbouring columns played at the same time, such as columns 1 and 3 alternating with column 2 |",
+        "Reasoning": "Players of Normals can't yet move their fingers independently enough for these patterns.\n\nBrackets are only pointed out with 5 or more keys. The ranking criteria list them for 7 key Normals, and 4 key\nguidelines don't mention them.\n\nSnaps are counted in beats of the song. Following the Scaling BPM page, from 240 BPM a beat counts double\nand below 120 BPM it counts half. Difficulties whose level can't be told from their name are skipped."
+      },
+      "templates": {
+        "Shield": {
+          "level": "Warning",
+          "formatString": "{0} 1/4 shield before a long note.",
+          "defaultArguments": [
+            "timestamp -"
+          ],
+          "cause": "A note is placed 1/4 or less before a long note in the same column of a Normal.",
+          "ruleIds": [
+            "mania/normal/avoid-using-form-1-4"
+          ]
+        },
+        "Bracket": {
+          "level": "Warning",
+          "formatString": "{0} 1/4 bracket of {1} rows.",
+          "defaultArguments": [
+            "timestamp -",
+            "count"
+          ],
+          "cause": "Several trills between neighbouring columns are played at once at 1/4 in a Normal with 5 or more keys.",
+          "ruleIds": [
+            "mania/normal/avoid-1-4-bracket-patterns"
+          ]
+        }
+      },
+      "modes": [
+        "Mania"
+      ],
+      "difficulties": [
+        "Normal"
+      ],
+      "beta": true
+    },
+    {
+      "name": "CheckManiaStreams",
+      "fullName": "MapsetVerifier.Checks.Mania.Compose.CheckManiaStreams",
+      "checkType": "Beatmap",
+      "category": "Compose",
+      "message": "Too demanding streams for the difficulty",
+      "author": "Greaper",
+      "applicableModes": "Mania",
+      "documentation": {
+        "Purpose": "Pointing out streams that the ranking criteria consider too demanding for the difficulty:\n\n| Difficulty | Pointed out |\n|---|---|\n| Normal | 1/2 streams longer than 8 measures without a pause |\n| Hard | 1/4 streams longer than 8 measures without a pause, chords in 1/4 streams less than 1/1 apart |\n| Insane | streams of long notes at 1/6 or faster that last at least 1 beat |",
+        "Reasoning": "Long streams need pauses for players to rest, and dense chords or very short long notes inside of streams take more\nstamina and precision than players of the level have.\n\nThe ranking criteria ask for a pause after every musical phrase, which is usually 4 measures long. Where a phrase\nstarts can't be told from the beatmap, so only streams longer than two phrases are pointed out. Those go\nthrough at least one whole phrase without any pause, no matter where it starts. Any gap slower than the stream counts\nas a pause, so check shorter streams and the length of the pauses yourself.\n\nRanked Hards often have chords in 1/4 streams closer than 1/1, so those are only minor issues. With 7 or more keys,\nthey are only pointed out when they go on for more than 2 beats, like the ranking criteria allow for chordstreams there.\nOnly streams with a constant interval and no minijacks count there, and each difficulty gets one issue listing where\nevery stretch of them starts. Chords at the start or end of those streams count too, since unlike for 1/6 streams the\nranking criteria don't make an exception for them.\n\nLong notes held for longer than 1 beat don't count as part of a long note stream.\n\nSnaps are counted in beats of the song. Following the Scaling BPM page, from 240 BPM a beat counts double\nand below 120 BPM it counts half. Difficulties whose level can't be told from their name are skipped."
+      },
+      "templates": {
+        "Pause": {
+          "level": "Warning",
+          "formatString": "{0} {1} stream for {2} measures without a {3} pause.",
+          "defaultArguments": [
+            "timestamp -",
+            "snap",
+            "measures",
+            "pause"
+          ],
+          "cause": "A 1/2 stream in a Normal or 1/4 stream in a Hard is longer than 8 measures without any pause.",
+          "ruleIds": [
+            "mania/normal/long-streams-1-2-notes",
+            "mania/hard/long-streams-1-4-notes"
+          ]
+        },
+        "Chords": {
+          "level": "Minor",
+          "formatString": "{0} Chords less than 1/1 apart in 1/4 streams, {1} in total.",
+          "defaultArguments": [
+            "timestamps -",
+            "count"
+          ],
+          "cause": "Chords in a 1/4 stream follow each other too closely in a Hard.",
+          "ruleIds": [
+            "mania/hard/chords-within-1-4-streams"
+          ]
+        },
+        "LongNotes": {
+          "level": "Warning",
+          "formatString": "{0} Stream of {1} long notes at 1/6 or faster.",
+          "defaultArguments": [
+            "timestamp -",
+            "count"
+          ],
+          "cause": "Short long notes follow each other at 1/6 or faster for at least 1 beat in an Insane.",
+          "ruleIds": [
+            "mania/insane/avoid-using-1-6-higher"
+          ]
+        }
+      },
+      "modes": [
+        "Mania"
+      ],
+      "difficulties": [
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "beta": true
     },
     {
       "name": "CheckSliderLength",
@@ -2469,7 +3674,7 @@
       "applicableModes": "Catch",
       "documentation": {
         "Purpose": "Preventing difficulties from straying far outside of the recommended\nAR/OD/HP/CS guideline ranges present in the ranking criteria.",
-        "Reasoning": "                    Settings that are far outside of the guideline range for a difficulty's\n                    name can cause gameplay expectations to not line up with the actual\n                    difficulty of the map, so make sure to apply your own judgment as well.\n\n### Recommended settings\n\n| Difficulty | AR/OD | HP | CS |\n|---|---|---|---|\n| Easy | 6 or lower | 2~3 | 2.5 or lower |\n| Normal | 7 or lower | 3~4 | 3 or lower |\n| Hard | 8 or lower | 4~5 | 3.5 or lower |\n| Insane | 9 or lower | 5~6 | 4 or lower |\n| Expert | 9 or higher | 5 or higher | 4 or higher |"
+        "Reasoning": "Settings that are far outside of the guideline range for a difficulty's\nname can cause gameplay expectations to not line up with the actual\ndifficulty of the map, so make sure to apply your own judgment as well.\n\n### Recommended settings\n\n| Difficulty | AR/OD | HP | CS |\n|---|---|---|---|\n| Easy | 6 or lower | 2~3 | 2.5 or lower |\n| Normal | 7 or lower | 3~4 | 3 or lower |\n| Hard | 8 or lower | 4~5 | 3.5 or lower |\n| Insane | 9 or lower | 5~6 | 4 or lower |\n| Expert | 9 or higher | 5 or higher | 4 or higher |"
       },
       "templates": {
         "outOfRange": {
@@ -2512,6 +3717,45 @@
         "Expert"
       ],
       "beta": false
+    },
+    {
+      "name": "CheckOverallDifficultyCatch",
+      "fullName": "MapsetVerifier.Checks.Catch.Settings.CheckOverallDifficultyCatch",
+      "checkType": "Beatmap",
+      "category": "Settings",
+      "message": "Overall difficulty differs from approach rate",
+      "author": "Greaper",
+      "applicableModes": "Catch",
+      "documentation": {
+        "Purpose": "Keeping the overall difficulty of osu!catch difficulties the same as their approach rate.",
+        "Reasoning": "Overall difficulty does nothing in osu!catch gameplay, but it is still shown on the website and in-game.\nMatching it to the approach rate keeps the shown settings consistent and avoids confusion."
+      },
+      "templates": {
+        "Mismatch": {
+          "level": "Warning",
+          "formatString": "Overall difficulty is {0}, while approach rate is {1}.",
+          "defaultArguments": [
+            "OD",
+            "AR"
+          ],
+          "cause": "The overall difficulty is not the same as the approach rate.",
+          "ruleIds": [
+            "catch/overall-difficulty-same-value-approach"
+          ]
+        }
+      },
+      "modes": [
+        "Catch"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard",
+        "Insane",
+        "Expert",
+        "Ultra"
+      ],
+      "beta": true
     },
     {
       "name": "CheckConsecutiveHyperdash",
@@ -2576,6 +3820,166 @@
         "Insane"
       ],
       "beta": false
+    },
+    {
+      "name": "CheckDashPatterns",
+      "fullName": "MapsetVerifier.Checks.Catch.Compose.CheckDashPatterns",
+      "checkType": "Beatmap",
+      "category": "Compose",
+      "message": "Dash patterns too hard for the difficulty",
+      "author": "Greaper",
+      "applicableModes": "Catch",
+      "documentation": {
+        "Purpose": "Pointing out dashes in Salads and Platters that break the dash rules of the ranking criteria, and Platter\nhyperdashes of different snaps after each other.\n\n| | Salad | Platter |\n|---|---|---|\n| Shortest dash | 125 ms | 62 ms |\n| Basic-snapped dashes in a row | 2 | 4 |\n| Higher-snapped dashes | must be followed by a walk, and not by antiflow | up to 2 in a row, in one direction |\n| Basic-snapped dashes of different snaps in a row | should not be used | |\n| Hyperdashes of different snaps in a row | | must not be used |",
+        "Reasoning": "Players of these difficulties are still learning to dash. Every dash in a row, every change of snap and\nevery change of direction makes the pattern harder to read and to time.\n\nBasic-snapped and higher-snapped follow the snapping reference table of the ranking criteria, by the time\nbetween the two objects of a dash. A step back only counts as antiflow when the catcher has to move for it,\nso further than half its width, and not when it follows the path of a slider. Ranked Salads often step back\nafter a higher-snapped dash, so that is only a minor issue."
+      },
+      "templates": {
+        "Gap": {
+          "level": "Problem",
+          "formatString": "{0} Dash of {1} ms, less than {2} ms.",
+          "defaultArguments": [
+            "timestamp -",
+            "ms",
+            "limit"
+          ],
+          "cause": "The two objects of a dash are too close in time for the difficulty.",
+          "ruleIds": [
+            "catch/salad/dashes-least-125-ms-gap",
+            "catch/platter/dashes-least-62-ms-gap"
+          ]
+        },
+        "Basic": {
+          "level": "Problem",
+          "formatString": "{0} {1} basic-snapped dashes in a row, more than {2}.",
+          "defaultArguments": [
+            "timestamp -",
+            "count",
+            "limit"
+          ],
+          "cause": "Too many basic-snapped dashes follow each other.",
+          "ruleIds": [
+            "catch/salad/dashes-basic-snapped-not-used",
+            "catch/platter/dashes-basic-snapped-not-used"
+          ]
+        },
+        "HigherNotWalk": {
+          "level": "Problem",
+          "formatString": "{0} Higher-snapped dash not followed by a walk.",
+          "defaultArguments": [
+            "timestamp -"
+          ],
+          "cause": "A higher-snapped dash in a Salad is followed by another dash or a hyperdash.",
+          "ruleIds": [
+            "catch/salad/dashes-higher-snapped-always-followed"
+          ]
+        },
+        "HigherPlatter": {
+          "level": "Problem",
+          "formatString": "{0} {1}.",
+          "defaultArguments": [
+            "timestamp -",
+            "reason"
+          ],
+          "cause": "More than two dashes in a row in a Platter include a higher-snapped one, or they change direction.",
+          "ruleIds": [
+            "catch/platter/dashes-higher-snapped-used-up"
+          ]
+        },
+        "HigherAntiflow": {
+          "level": "Minor",
+          "formatString": "{0} Higher-snapped dash followed by antiflow.",
+          "defaultArguments": [
+            "timestamp -"
+          ],
+          "cause": "The movement after a higher-snapped dash in a Salad goes back the other way.",
+          "ruleIds": [
+            "catch/salad/dashes-higher-snapped-not-followed"
+          ]
+        },
+        "BasicSnaps": {
+          "level": "Warning",
+          "formatString": "{0} Basic-snapped dashes of different snaps in a row.",
+          "defaultArguments": [
+            "timestamp -"
+          ],
+          "cause": "Basic-snapped dashes of different snaps follow each other in a Salad.",
+          "ruleIds": [
+            "catch/salad/dashes-basic-snapped-not-used-2"
+          ]
+        },
+        "HyperSnaps": {
+          "level": "Problem",
+          "formatString": "{0} Hyperdashes of different snaps in a row.",
+          "defaultArguments": [
+            "timestamp -"
+          ],
+          "cause": "Hyperdashes of different snaps follow each other in a Platter.",
+          "ruleIds": [
+            "catch/platter/hyperdashes-different-beat-snap-not"
+          ]
+        }
+      },
+      "modes": [
+        "Catch"
+      ],
+      "difficulties": [
+        "Normal",
+        "Hard"
+      ],
+      "beta": true
+    },
+    {
+      "name": "CheckDashToBorder",
+      "fullName": "MapsetVerifier.Checks.Catch.Compose.CheckDashToBorder",
+      "checkType": "Beatmap",
+      "category": "Compose",
+      "message": "Dashes or hyperdashes to the edge of the playfield",
+      "author": "Greaper",
+      "applicableModes": "Catch",
+      "documentation": {
+        "Purpose": "Pointing out dashes and hyperdashes that land within 8 pixels of the left or right border they move towards.",
+        "Reasoning": "The catcher is stopped abruptly when it reaches the border, which feels uncomfortable at dash speed. Ranked\nmaps rarely land this close to the edge; from 16 pixels away it is common and fine.\n\nOverdoses use it more often on purpose, so there it is only a minor issue."
+      },
+      "templates": {
+        "Border": {
+          "level": "Warning",
+          "formatString": "{0} {1} lands {2} px from the border.",
+          "defaultArguments": [
+            "timestamp -",
+            "movement",
+            "px"
+          ],
+          "cause": "A dash or hyperdash lands right at the left or right border of the playfield.",
+          "ruleIds": [
+            "catch/dashes-hyperdashes-not-used-destination"
+          ]
+        },
+        "BorderMinor": {
+          "level": "Minor",
+          "formatString": "{0} {1} lands {2} px from the border.",
+          "defaultArguments": [
+            "timestamp -",
+            "movement",
+            "px"
+          ],
+          "cause": "A dash or hyperdash in an Overdose lands right at the left or right border.",
+          "ruleIds": [
+            "catch/dashes-hyperdashes-not-used-destination"
+          ]
+        }
+      },
+      "modes": [
+        "Catch"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard",
+        "Insane",
+        "Expert",
+        "Ultra"
+      ],
+      "beta": true
     },
     {
       "name": "CheckHasEdgeDash",
@@ -2911,6 +4315,61 @@
       "beta": false
     },
     {
+      "name": "CheckSpinnerTrap",
+      "fullName": "MapsetVerifier.Checks.Catch.Compose.CheckSpinnerTrap",
+      "checkType": "Beatmap",
+      "category": "Compose",
+      "message": "Spinner traps",
+      "author": "Greaper",
+      "applicableModes": "Catch",
+      "documentation": {
+        "Purpose": "Pointing out objects directly after a spinner that are hard to get to for a player catching bananas:\n\n- Objects that can't be reached in time, even by dashing, after catching as many bananas as possible.\n- Objects closer than 48 pixels to the left or right border, without enough time to walk there from the other side.\n\nDifficulties whose name doesn't say their level are left out unless a level is chosen.",
+        "Reasoning": "Bananas are optional, but players go after them. If doing that well makes them miss the next fruit, the map\npunishes them for something they can't know on their first try.\n\nThe bananas fall in the same places every time, so the best way to catch them can be worked out. If there\nare several, one of them leading to the next object is enough. With mods like Hard Rock the bananas can\nfall elsewhere, which isn't considered.\n\nBananas covering the next object is the third kind of spinner trap. That happens when the gap after the\nspinner is too short, which has a check of its own."
+      },
+      "templates": {
+        "Unreachable": {
+          "level": "Warning",
+          "formatString": "{0} Spinner trap, {1} is {2} px out of reach.",
+          "defaultArguments": [
+            "timestamp -",
+            "object",
+            "distance"
+          ],
+          "cause": "The object after a spinner can't be reached by dashing from anywhere the catcher can end up after catching as many bananas as possible.",
+          "ruleIds": [
+            "catch/salad/spinner-traps-not-used",
+            "catch/platter/spinner-traps-not-used",
+            "catch/rain/spinner-traps-not-used"
+          ]
+        },
+        "Edge": {
+          "level": "Warning",
+          "formatString": "{0} Spinner trap, {1} {2} px from the border after {3} ms.",
+          "defaultArguments": [
+            "timestamp -",
+            "object",
+            "distance",
+            "gap"
+          ],
+          "cause": "The object after a spinner is closer than 48 pixels to the border, without enough time to walk there from the other side.",
+          "ruleIds": [
+            "catch/salad/spinner-traps-not-used",
+            "catch/platter/spinner-traps-not-used",
+            "catch/rain/spinner-traps-not-used"
+          ]
+        }
+      },
+      "modes": [
+        "Catch"
+      ],
+      "difficulties": [
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "beta": true
+    },
+    {
       "name": "CheckRainConsistentHyperdashSnaps",
       "fullName": "MapsetVerifier.Checks.Catch.Compose.Rain.CheckRainConsistentHyperdashSnaps",
       "checkType": "Beatmap",
@@ -2942,6 +4401,62 @@
         "Insane"
       ],
       "beta": false
+    },
+    {
+      "name": "CheckRainHigherSnappedHyperdash",
+      "fullName": "MapsetVerifier.Checks.Catch.Compose.Rain.CheckRainHigherSnappedHyperdash",
+      "checkType": "Beatmap",
+      "category": "Compose",
+      "message": "Higher-snapped hyperdashes used in hard patterns",
+      "author": "Greaper",
+      "applicableModes": "Catch",
+      "documentation": {
+        "Purpose": "Pointing out higher-snapped hyperdashes in Rains that are used within a slider, together with a\nhigher-snapped dash, or followed by an antiflow dash.",
+        "Reasoning": "Higher-snapped hyperdashes already ask a lot of the player at this level. Inside a slider the path is hard to\nfollow, and dashes right around them, especially ones going back the other way, leave too little time to\nrecover. A higher-snapped dash may come before such a hyperdash, as long as it doesn't go back the other way.\n\nMovement along a slider that a hyperdash lands on follows the slider's path, so it isn't counted as a dash\nafter the hyperdash. Ranked Rains often combine higher-snapped hyperdashes with dashes, so those are only\nminor issues; using one within a slider is a problem."
+      },
+      "templates": {
+        "Slider": {
+          "level": "Problem",
+          "formatString": "{0} Higher-snapped hyperdash within a slider.",
+          "defaultArguments": [
+            "timestamp -"
+          ],
+          "cause": "A higher-snapped hyperdash goes between two parts of the same slider.",
+          "ruleIds": [
+            "catch/rain/hyperdashes-higher-snapped-not-used-2"
+          ]
+        },
+        "WithDash": {
+          "level": "Minor",
+          "formatString": "{0} Higher-snapped hyperdash {1}.",
+          "defaultArguments": [
+            "timestamp -",
+            "pattern"
+          ],
+          "cause": "A higher-snapped hyperdash is followed by a higher-snapped dash, or comes after one that goes back the other way.",
+          "ruleIds": [
+            "catch/rain/hyperdashes-higher-snapped-not-used-3"
+          ]
+        },
+        "Antiflow": {
+          "level": "Minor",
+          "formatString": "{0} Higher-snapped hyperdash followed by an antiflow dash.",
+          "defaultArguments": [
+            "timestamp -"
+          ],
+          "cause": "The dash after a higher-snapped hyperdash goes back the other way.",
+          "ruleIds": [
+            "catch/rain/hyperdashes-higher-snapped-not-followed"
+          ]
+        }
+      },
+      "modes": [
+        "Catch"
+      ],
+      "difficulties": [
+        "Insane"
+      ],
+      "beta": true
     },
     {
       "name": "CheckRainHyperdashSlider",
@@ -3011,6 +4526,56 @@
       "beta": false
     },
     {
+      "name": "CheckPlatterStrongHyperdash",
+      "fullName": "MapsetVerifier.Checks.Catch.Compose.Platter.CheckPlatterStrongHyperdash",
+      "checkType": "Beatmap",
+      "category": "Compose",
+      "message": "Strong hyperdashes",
+      "author": "Greaper",
+      "applicableModes": "Catch",
+      "documentation": {
+        "Purpose": "Pointing out hyperdashes in Platters that are much longer than needed to become a hyperdash.\n\n| Hyperdash | Minor issue | Warning |\n|---|---|---|\n| Basic-snapped (250 ms or more) | | more than 1.5 times the trigger distance |\n| Higher-snapped (less than 250 ms) | more than 1.3 times | more than 1.5 times |\n\nDifficulties whose name doesn't say their level are left out unless a level is chosen.",
+        "Reasoning": "The longer a hyperdash, the faster the catcher flies towards the next object. Platters introduce players to\nhyperdashes, who still have to learn when to let go.\n\nThe trigger distance is the shortest distance that makes a hyperdash, which depends on the time between the\nobjects and the movement before. The ranking criteria no longer say what makes a hyperdash strong. The\nlimits here are the ones they recommended until October 2025, which ranked Platters still mostly follow. A\nfew use somewhat longer higher-snapped hyperdashes, so those are only a minor issue."
+      },
+      "templates": {
+        "Strong": {
+          "level": "Warning",
+          "formatString": "{0} Strong hyperdash from {1}, {2}x the trigger distance (max {3}x).",
+          "defaultArguments": [
+            "timestamp -",
+            "object",
+            "times",
+            "limit"
+          ],
+          "cause": "A hyperdash is more than 1.5 times the trigger distance.",
+          "ruleIds": [
+            "catch/platter/strong-hyperdashes-not-used"
+          ]
+        },
+        "StrongHigher": {
+          "level": "Minor",
+          "formatString": "{0} Strong higher-snapped hyperdash from {1}, {2}x the trigger distance (max {3}x).",
+          "defaultArguments": [
+            "timestamp -",
+            "object",
+            "times",
+            "limit"
+          ],
+          "cause": "A hyperdash of less than 250 ms is more than 1.3 times the trigger distance.",
+          "ruleIds": [
+            "catch/platter/strong-hyperdashes-not-used"
+          ]
+        }
+      },
+      "modes": [
+        "Catch"
+      ],
+      "difficulties": [
+        "Hard"
+      ],
+      "beta": true
+    },
+    {
       "name": "CheckBeforeLine",
       "fullName": "MapsetVerifier.Checks.AllModes.Timing.CheckBeforeLine",
       "checkType": "Beatmap",
@@ -3031,18 +4596,7 @@
             "object",
             "unsnap"
           ],
-          "cause": "A hit object is snapped 5 ms or less behind a timing line which would otherwise modify its slider velocity. For standard and catch this only looks at slider heads.",
-          "ruleIds": []
-        },
-        "After": {
-          "level": "Warning",
-          "formatString": "{0} {1} is snapped {2} ms after a line which would modify its slider velocity.",
-          "defaultArguments": [
-            "timestamp -",
-            "object",
-            "unsnap"
-          ],
-          "cause": "Same as the other check, except after instead of before. Only applies to taiko.",
+          "cause": "A hit object is snapped 5 ms or less behind a timing line which would otherwise modify its slider velocity, and has no line of its own which does. For standard and catch this only looks at slider heads.",
           "ruleIds": []
         }
       },
@@ -4068,6 +5622,52 @@
       "beta": false
     },
     {
+      "name": "CheckSamplesMatchPlaybackRate",
+      "fullName": "MapsetVerifier.Checks.AllModes.Settings.CheckSamplesMatchPlaybackRate",
+      "checkType": "BeatmapSet",
+      "category": "Settings",
+      "message": "Samples match playback rate enabled",
+      "author": "Greaper",
+      "applicableModes": "All Modes",
+      "documentation": {
+        "Purpose": "Pointing out difficulties where hit sounds change pitch and speed along with rate-changing mods.",
+        "Reasoning": "With \"Samples match playback rate\" enabled, mods like Double Time and Half Time also speed up or slow\ndown the hit sounds, the same way they do the song. Few mappers turn this on on purpose, and it's easy\nto miss since it can only be heard when playing the difficulty with such a mod. It mainly stands out\nwhen only some difficulties of a set have it."
+      },
+      "templates": {
+        "Inconsistent": {
+          "level": "Warning",
+          "formatString": "Samples match playback rate is enabled, unlike in {0}. Ensure this is intentional.",
+          "defaultArguments": [
+            "difficulties"
+          ],
+          "cause": "The setting is enabled in this difficulty, but not in other difficulties of the same mode.",
+          "ruleIds": []
+        },
+        "Enabled": {
+          "level": "Minor",
+          "formatString": "Samples match playback rate is enabled. Ensure this is intentional.",
+          "defaultArguments": [],
+          "cause": "The setting is enabled in this difficulty, and in every other difficulty of the same mode.",
+          "ruleIds": []
+        }
+      },
+      "modes": [
+        "Standard",
+        "Taiko",
+        "Catch",
+        "Mania"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard",
+        "Insane",
+        "Expert",
+        "Ultra"
+      ],
+      "beta": true
+    },
+    {
       "name": "CheckScoreOverflow",
       "fullName": "MapsetVerifier.Checks.AllModes.Settings.CheckScoreOverflow",
       "checkType": "Beatmap",
@@ -4409,6 +6009,227 @@
       "beta": false
     },
     {
+      "name": "CheckStoryboardAfterSong",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Storyboard.CheckStoryboardAfterSong",
+      "checkType": "General",
+      "category": "Storyboard",
+      "message": "Storyboard continuing after the song",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Preventing storyboards from continuing long after the song has ended.",
+        "Reasoning": "Sprites which are still active after the song has ended take up performance without anyone getting to see them,\nand can be a sign that a command or the amount of times a loop repeats is wrong. A few extra seconds are fine, for\nexample to fade out.\n\nWhat happens in triggers is not included, since when that happens depends on the player."
+      },
+      "templates": {
+        "After": {
+          "level": "Warning",
+          "formatString": "{0} active after the song ends, by up to {1} seconds, see {2}.",
+          "defaultArguments": [
+            "sprites",
+            "seconds",
+            "sprites"
+          ],
+          "cause": "The last command of a sprite or animation ends more than 5 seconds after the audio file does.",
+          "ruleIds": [
+            "general/storyboarding/no-active-sprites-commands-after"
+          ]
+        }
+      },
+      "beta": true
+    },
+    {
+      "name": "CheckStoryboardConflicts",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Storyboard.CheckStoryboardConflicts",
+      "checkType": "General",
+      "category": "Storyboard",
+      "message": "Conflicting or obsolete storyboard commands",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Pointing out storyboard commands that cannot work as intended.",
+        "Reasoning": "A command that ends before it starts, or is part of a trigger that can never happen, either has a mistake in it or\nisn't needed. When commands of the same type overlap, the sprite jumps from one to the other rather than doing both,\nso one of them isn't fully visible.\n\nWhat triggers do at the same time as other commands is not included, since when that happens depends on the player."
+      },
+      "templates": {
+        "Backwards": {
+          "level": "Warning",
+          "formatString": "{0} storyboard command(s) end before they start, see {1}.",
+          "defaultArguments": [
+            "amount",
+            "sprites"
+          ],
+          "cause": "A command in the storyboard has an end time that is earlier than its start time.",
+          "ruleIds": [
+            "general/storyboarding/avoid-illogical-conflicting-obsolete-commands"
+          ]
+        },
+        "Impossible Trigger": {
+          "level": "Warning",
+          "formatString": "{0} storyboard trigger(s) can never happen, see {1}.",
+          "defaultArguments": [
+            "amount",
+            "sprites"
+          ],
+          "cause": "A trigger in the storyboard has an unknown name, ends before it starts, or reacts to hit sounds at a time without any objects.",
+          "ruleIds": [
+            "general/storyboarding/avoid-illogical-conflicting-obsolete-commands"
+          ]
+        },
+        "Overlap": {
+          "level": "Minor",
+          "formatString": "{0} storyboard command(s) overlap, see {1}.",
+          "defaultArguments": [
+            "amount",
+            "sprites"
+          ],
+          "cause": "A command in the storyboard starts while another of the same type on the same sprite is still in progress.",
+          "ruleIds": [
+            "general/storyboarding/avoid-illogical-conflicting-obsolete-commands"
+          ]
+        }
+      },
+      "beta": true
+    },
+    {
+      "name": "CheckStoryboardDenseCommands",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Storyboard.CheckStoryboardDenseCommands",
+      "checkType": "General",
+      "category": "Storyboard",
+      "message": "Storyboard commands less than 16 ms apart",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Pointing out sprites with more storyboard commands than needed to look smooth.",
+        "Reasoning": "60 commands per second is often more than enough for any sprite to make smooth transitions. Having more than that\nonly adds to the file size and loading time."
+      },
+      "templates": {
+        "Dense": {
+          "level": "Minor",
+          "formatString": "{0} with many commands of the same type less than 16 ms apart, see {1}.",
+          "defaultArguments": [
+            "sprites",
+            "sprites"
+          ],
+          "cause": "A sprite or animation has at least 5 commands in a row that each start less than 16 ms after the previous one of the same type.",
+          "ruleIds": [
+            "general/storyboarding/using-many-commands-same-type"
+          ]
+        }
+      },
+      "beta": true
+    },
+    {
+      "name": "CheckStoryboardOffScreen",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Storyboard.CheckStoryboardOffScreen",
+      "checkType": "General",
+      "category": "Storyboard",
+      "message": "Sprites that are never on screen",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Pointing out sprites which are off-screen for as long as they are active.",
+        "Reasoning": "Nobody gets to see these, yet they are still loaded and take up performance.\n\nThis includes the space to the sides that is only visible with widescreen support. Sprites with a missing image are\nnot included."
+      },
+      "templates": {
+        "Off-screen": {
+          "level": "Warning",
+          "formatString": "{0} never on screen, see {1}.",
+          "defaultArguments": [
+            "sprites",
+            "sprites"
+          ],
+          "cause": "A sprite or animation is outside of the screen from its first to its last command.",
+          "ruleIds": [
+            "general/storyboarding/avoid-sprites-being-partially-off"
+          ]
+        }
+      },
+      "beta": true
+    },
+    {
+      "name": "CheckStoryboardRepeats",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Storyboard.CheckStoryboardRepeats",
+      "checkType": "General",
+      "category": "Storyboard",
+      "message": "Repeated storyboard commands without a loop",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Pointing out storyboard commands which repeat themselves many times and can be a loop instead.",
+        "Reasoning": "Using the loop command will often reduce the amount of lines considerably, which in turn reduces the file size.\n\nOnly commands that repeat with the exact same time in between are included, since a loop would slowly go out of sync\nwith the music otherwise."
+      },
+      "templates": {
+        "Repeat": {
+          "level": "Minor",
+          "formatString": "{0} storyboard command(s) can be left out by using loops, see {1}.",
+          "defaultArguments": [
+            "amount",
+            "sprites"
+          ],
+          "cause": "One or more commands of the same type repeat themselves at least 8 times in a row with the same time in between.",
+          "ruleIds": [
+            "general/storyboarding/use-loops-commands-repeat-themselves"
+          ]
+        }
+      },
+      "beta": true
+    },
+    {
+      "name": "CheckStoryboardSplitMoves",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Storyboard.CheckStoryboardSplitMoves",
+      "checkType": "General",
+      "category": "Storyboard",
+      "message": "Storyboard moves split into two commands",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Pointing out horizontal and vertical moves which can be combined into one command.",
+        "Reasoning": "A `MX` and `MY` command with the same start time, end time and easing do the same as a single `M` command. Using one\ncommand instead of two means less overall file size."
+      },
+      "templates": {
+        "Split": {
+          "level": "Minor",
+          "formatString": "{0} pair(s) of MX and MY commands can be a single M command, see {1}.",
+          "defaultArguments": [
+            "amount",
+            "sprites"
+          ],
+          "cause": "A sprite or animation has a `MX` and a `MY` command with the same start time, end time and easing.",
+          "ruleIds": [
+            "general/storyboarding/avoid-using-two-axis-specific"
+          ]
+        }
+      },
+      "beta": true
+    },
+    {
+      "name": "CheckStoryboardTriggers",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Storyboard.CheckStoryboardTriggers",
+      "checkType": "General",
+      "category": "Storyboard",
+      "message": "Triggered sprites that are not faded out",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Ensuring that sprites which become active from triggers do not stay around after use.",
+        "Reasoning": "Triggers will activate from their first possible command and stay active until the end of the difficulty. Unless the\nsprite is faded out, it keeps taking up performance and remains visible."
+      },
+      "templates": {
+        "Stays": {
+          "level": "Warning",
+          "formatString": "{0} not faded out after being activated by a trigger, see {1}.",
+          "defaultArguments": [
+            "sprites",
+            "sprites"
+          ],
+          "cause": "A sprite or animation has a trigger, but neither its triggers nor its other commands end with it being invisible.",
+          "ruleIds": [
+            "general/storyboarding/fade-out-sprites-activated-triggers"
+          ]
+        }
+      },
+      "beta": true
+    },
+    {
       "name": "CheckBgPresence",
       "fullName": "MapsetVerifier.Checks.AllModes.General.Resources.CheckBgPresence",
       "checkType": "General",
@@ -4539,6 +6360,33 @@
         }
       },
       "beta": false
+    },
+    {
+      "name": "CheckDuplicateStoryboardImages",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Resources.CheckDuplicateStoryboardImages",
+      "checkType": "General",
+      "category": "Resources",
+      "message": "Duplicate storyboard images",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Pointing out storyboard images that are exact copies of each other.",
+        "Reasoning": "Every copy of an image adds to the download size and is loaded separately in-game, while showing the same\nthing. Use one file and point every sprite that needs it to that file instead."
+      },
+      "templates": {
+        "Duplicate": {
+          "level": "Warning",
+          "formatString": "{0} are the same image.",
+          "defaultArguments": [
+            "file names"
+          ],
+          "cause": "Two or more storyboard images have the exact same content.",
+          "ruleIds": [
+            "general/storyboarding/avoid-duplicate-image-files"
+          ]
+        }
+      },
+      "beta": true
     },
     {
       "name": "CheckImageFileFormat",
@@ -4718,6 +6566,45 @@
         }
       },
       "beta": false
+    },
+    {
+      "name": "CheckVideoCodec",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Resources.CheckVideoCodec",
+      "checkType": "General",
+      "category": "Resources",
+      "message": "Video not encoded in H.264",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Making sure background videos are encoded in H.264.",
+        "Reasoning": "H.264 plays back reliably on every platform osu! runs on and keeps the file size reasonable. Other codecs,\nsuch as H.265 or VP9, may not play at all for some players, or play with stutters."
+      },
+      "templates": {
+        "Codec": {
+          "level": "Problem",
+          "formatString": "\"{0}\" is encoded in {1} instead of H.264.",
+          "defaultArguments": [
+            "file name",
+            "codec"
+          ],
+          "cause": "A video uses a codec other than H.264.",
+          "ruleIds": [
+            "general/video-and-background/video-encoded-h-264"
+          ]
+        },
+        "Unknown": {
+          "level": "Warning",
+          "formatString": "\"{0}\" could not be checked for its codec, so you'll need to check that manually.",
+          "defaultArguments": [
+            "file name"
+          ],
+          "cause": "The codec of a video could not be read from the file.",
+          "ruleIds": [
+            "general/video-and-background/video-encoded-h-264"
+          ]
+        }
+      },
+      "beta": true
     },
     {
       "name": "CheckVideoOffset",
@@ -5014,7 +6901,8 @@
           ],
           "cause": "Some whitespace or parameter is missing from the artist or title fields where only alphabetic and numerical characters are involved.",
           "ruleIds": [
-            "metadata/artist/use-trailing-space-markers-vs"
+            "metadata/artist/use-trailing-space-markers-vs",
+            "metadata/artist/commas-trailing-space-unless-intentionally"
           ]
         },
         "Warning": {
@@ -5027,11 +6915,512 @@
           ],
           "cause": "Same as the other check, but can involve any type of characters.",
           "ruleIds": [
-            "metadata/artist/use-trailing-space-markers-vs"
+            "metadata/artist/use-trailing-space-markers-vs",
+            "metadata/artist/commas-trailing-space-unless-intentionally"
           ]
         }
       },
       "beta": false
+    },
+    {
+      "name": "CheckMetadataLength",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Metadata.CheckMetadataLength",
+      "checkType": "General",
+      "category": "Metadata",
+      "message": "Too long metadata",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Keeping the artist and title fields at 81 characters or less, and the tags at 1000 characters or less.",
+        "Reasoning": "Longer fields get cut off in-game and on the website, and can fail to upload. Very long artists or titles\nshould be shortened, for example by leaving out parts that are already clear from the rest of the metadata."
+      },
+      "templates": {
+        "ArtistTitle": {
+          "level": "Problem",
+          "formatString": "{0} is {1} characters long, which is more than 81; \"{2}\".",
+          "defaultArguments": [
+            "field",
+            "length",
+            "field content"
+          ],
+          "cause": "The artist or title field, romanised or unicode, is longer than 81 characters.",
+          "ruleIds": [
+            "metadata/artist-title-fields-over-81"
+          ]
+        },
+        "Tags": {
+          "level": "Problem",
+          "formatString": "Tags are {0} characters long, which is more than 1000.",
+          "defaultArguments": [
+            "length"
+          ],
+          "cause": "The tags field is longer than 1000 characters.",
+          "ruleIds": [
+            "metadata/tags-field-shortened-longer-1000"
+          ]
+        }
+      },
+      "beta": true
+    },
+    {
+      "name": "CheckRomanisation",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Metadata.CheckRomanisation",
+      "checkType": "General",
+      "category": "Metadata",
+      "message": "Romanisation",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Pointing out romanised artists and titles that don't follow the romanisation system the Ranking\nCriteria asks for, romanised artist names whose name order is swapped, romanised fields that\nleave out part of the unicode field entirely, and romanised fields that write a word twice\nbecause the unicode field has both the word and its romanisation.",
+        "Reasoning": "Metadata in other scripts must be romanised with a set system per language, and artist names must\nkeep the order they are printed in the unicode field. Consistent romanisation keeps the same song\nor artist searchable and recognisable across beatmaps.\n\nOfficial romanisations are used as-is instead, which is why these are warnings rather than problems.",
+        "Covered languages": "- **Japanese**, Modified Hepburn: fields written in kana and kanji, optionally mixed with plain latin\n  text. Kanji are read with built-in dictionaries, which also know the source spelling of common\n  loan words and names (*ハート* is *Heart*). Only a romanisation in another system like Kunrei-shiki is\n  clearly wrong (e.g. *tyo* instead of *cho*, *tu* instead of *tsu*). Any other difference from the\n  readings and spellings they know is pointed out as well.\n- **Chinese**, for beatmapsets tagged as Chinese: each character must be its own capitalised word\n  (*Wo Ai Ni*), so a romanised field whose letters follow the pinyin but run characters together is\n  reported. Proper nouns are exempt, so ignore it for those. Any other difference from the pinyin is\n  pointed out too, unless the beatmapset is also tagged as Cantonese.\n- **Cyrillic**, BGN/PCGN: clearly wrong when the romanised field follows another system, like *Jurij*\n  instead of *Yuriy*. Any other difference is pointed out too. Russian, Ukrainian and Belarusian\n  readings of shared letters are all accepted, as are the systems for Ukrainian, Bulgarian, Serbian and\n  Macedonian when the field has letters or spellings that only those languages use.\n- **German, Swedish, Finnish and Nordic** letters (*ü* as *ue*, *ö* as *o*, *å* as *aa*): the rules of\n  the language the beatmapset is tagged with. Without one of those tags, any of their spellings is\n  accepted, and only ones none of them allow are reported, like *ø* as *o*. Other accented letters\n  are expected as their plain letter (*é* as *e*).\n\nDifferences are pointed out so that mistakes aren't missed, but they are often correct, such as with\ntranslations, stage names and names with an official spelling. If it's only a letter off, or has two\nletters swapped, the corrected field is suggested.",
+        "Limitations": "Only the letters are compared, so spacing, punctuation and capitalisation aren't checked. Readings\nthat can't be told apart are all accepted, such as long vowels with or without the repeated vowel\n(*ou* or *o*) and particles (*ha* or *wa*).\n\nEvery reading the dictionaries know for a word or name is accepted, so a wrong one that exists isn't\npointed out. Creative readings (*未来* sung as *ashita*) and official spellings they don't know are\npointed out even if correct. Words that can't be read at all leave the field unchecked, as do fields\nin kanji alone without a Japanese tag when they don't match.\n\nName order is checked by putting romanised artist names the other way around.\n\nA left-out part is found by lining up the latin text both fields share, such as *feat.* or\n*(TV Size)*. A part that repeats the latin text next to it may be left out, so a part is only\nreported when it can be read and the text beside it isn't its romanisation.\n\nA repeated word is only looked for when the unicode field sets it apart with brackets, quotes,\ndashes, tildes or a slash (*ソレイユ -Soleil-*). The word and its romanisation must both read the\nsame, or be spelled the same in the romanised field. A word the unicode field has more than once\nin its own script is a genuine repeat."
+      },
+      "templates": {
+        "Chinese": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The beatmapset is tagged as Chinese, and the romanised field follows the pinyin of the unicode field but doesn't write each character as its own capitalised word.",
+          "ruleIds": [
+            "metadata/romanisation/chinese-character-romanised-capitalised-word"
+          ]
+        },
+        "Japanese": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The unicode artist or title is written in Japanese, and the romanised field follows another system like Kunrei-shiki instead of Modified Hepburn.",
+          "ruleIds": [
+            "metadata/romanisation/japanese-use-modified-hepburn-system"
+          ]
+        },
+        "Cyrillic": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The unicode artist or title is written in Cyrillic, and the romanised field follows another system like the scientific or German one instead of BGN/PCGN.",
+          "ruleIds": [
+            "metadata/romanisation/cyrillic-writing-use-bgn-pcgn"
+          ]
+        },
+        "German": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The unicode artist or title has letters like ä, ö, ü, å, æ or ø, and the romanised field spells them in a way the German letter rules don't allow.",
+          "ruleIds": [
+            "metadata/romanisation/german-u-ue-o-oe"
+          ]
+        },
+        "Swedish": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The unicode artist or title has letters like ä, ö, ü, å, æ or ø, and the romanised field spells them in a way the Swedish letter rules don't allow.",
+          "ruleIds": [
+            "metadata/romanisation/swedish-o-o"
+          ]
+        },
+        "Finnish": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The unicode artist or title has letters like ä, ö, ü, å, æ or ø, and the romanised field spells them in a way the Finnish letter rules don't allow.",
+          "ruleIds": [
+            "metadata/romanisation/finnish-o-o"
+          ]
+        },
+        "Nordic": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The unicode artist or title has letters like ä, ö, ü, å, æ or ø, and the romanised field spells them in a way the Nordic letter rules don't allow.",
+          "ruleIds": [
+            "metadata/romanisation/nordic-ae-oe-aa"
+          ]
+        },
+        "Latin": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The unicode artist or title has letters like ä, ö, ü, å, æ or ø, and the romanised field spells them in a way the German, Nordic, Swedish and Finnish letter rules don't allow.",
+          "ruleIds": [
+            "metadata/romanisation/german-u-ue-o-oe",
+            "metadata/romanisation/nordic-ae-oe-aa",
+            "metadata/romanisation/swedish-o-o",
+            "metadata/romanisation/finnish-o-o"
+          ]
+        },
+        "Chinese Format": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless a proper noun.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The beatmapset is tagged as Chinese, and the romanised field follows the pinyin of the unicode field but doesn't write each character as its own capitalised word.",
+          "ruleIds": [
+            "metadata/romanisation/chinese-character-romanised-capitalised-word"
+          ]
+        },
+        "Name Order": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The romanised artist matches the unicode artist only when its names are put in the opposite order.",
+          "ruleIds": [
+            "metadata/romanisation/artist-names-romanised-order-printed"
+          ]
+        },
+        "Missing": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" leaves out \"{2}\".",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "missing part"
+          ],
+          "cause": "Part of the unicode artist or title is written in a non-latin script, and the romanised field has nothing in its place while the latin text around it matches.",
+          "ruleIds": []
+        },
+        "Repeat": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" has \"{2}\" twice.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "repeated part"
+          ],
+          "cause": "The unicode artist or title has both a word and its romanisation, and the romanised field has the romanisation of both.",
+          "ruleIds": [
+            "metadata/romanisation/song-uses-repeat-words-title"
+          ]
+        },
+        "Chinese Misspelled": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "correction"
+          ],
+          "cause": "The romanised field is a single letter off, or has two letters swapped, compared to how the unicode artist or title is romanised (Chinese).",
+          "ruleIds": [
+            "metadata/romanisation/chinese-character-romanised-capitalised-word"
+          ]
+        },
+        "Chinese Unconfirmed": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" doesn't match \"{2}\", ensure it's official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The romanised field neither matches how the unicode artist or title is romanised (Chinese) nor clearly follows another system, such as with loan words, translations and names.",
+          "ruleIds": [
+            "metadata/romanisation/chinese-character-romanised-capitalised-word"
+          ]
+        },
+        "Japanese Misspelled": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "correction"
+          ],
+          "cause": "The romanised field is a single letter off, or has two letters swapped, compared to how the unicode artist or title is romanised (Japanese).",
+          "ruleIds": [
+            "metadata/romanisation/japanese-use-modified-hepburn-system"
+          ]
+        },
+        "Japanese Unconfirmed": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" doesn't match \"{2}\", ensure it's official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The romanised field neither matches how the unicode artist or title is romanised (Japanese) nor clearly follows another system, such as with loan words, translations and names.",
+          "ruleIds": [
+            "metadata/romanisation/japanese-use-modified-hepburn-system"
+          ]
+        },
+        "Cyrillic Misspelled": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "correction"
+          ],
+          "cause": "The romanised field is a single letter off, or has two letters swapped, compared to how the unicode artist or title is romanised (Cyrillic).",
+          "ruleIds": [
+            "metadata/romanisation/cyrillic-writing-use-bgn-pcgn"
+          ]
+        },
+        "Cyrillic Unconfirmed": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" doesn't match \"{2}\", ensure it's official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The romanised field neither matches how the unicode artist or title is romanised (Cyrillic) nor clearly follows another system, such as with loan words, translations and names.",
+          "ruleIds": [
+            "metadata/romanisation/cyrillic-writing-use-bgn-pcgn"
+          ]
+        },
+        "German Misspelled": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "correction"
+          ],
+          "cause": "The romanised field is a single letter off, or has two letters swapped, compared to how the unicode artist or title is romanised (German).",
+          "ruleIds": [
+            "metadata/romanisation/german-u-ue-o-oe"
+          ]
+        },
+        "German Unconfirmed": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" doesn't match \"{2}\", ensure it's official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The romanised field neither matches how the unicode artist or title is romanised (German) nor clearly follows another system, such as with loan words, translations and names.",
+          "ruleIds": [
+            "metadata/romanisation/german-u-ue-o-oe"
+          ]
+        },
+        "Swedish Misspelled": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "correction"
+          ],
+          "cause": "The romanised field is a single letter off, or has two letters swapped, compared to how the unicode artist or title is romanised (Swedish).",
+          "ruleIds": [
+            "metadata/romanisation/swedish-o-o"
+          ]
+        },
+        "Swedish Unconfirmed": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" doesn't match \"{2}\", ensure it's official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The romanised field neither matches how the unicode artist or title is romanised (Swedish) nor clearly follows another system, such as with loan words, translations and names.",
+          "ruleIds": [
+            "metadata/romanisation/swedish-o-o"
+          ]
+        },
+        "Finnish Misspelled": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "correction"
+          ],
+          "cause": "The romanised field is a single letter off, or has two letters swapped, compared to how the unicode artist or title is romanised (Finnish).",
+          "ruleIds": [
+            "metadata/romanisation/finnish-o-o"
+          ]
+        },
+        "Finnish Unconfirmed": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" doesn't match \"{2}\", ensure it's official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The romanised field neither matches how the unicode artist or title is romanised (Finnish) nor clearly follows another system, such as with loan words, translations and names.",
+          "ruleIds": [
+            "metadata/romanisation/finnish-o-o"
+          ]
+        },
+        "Nordic Misspelled": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "correction"
+          ],
+          "cause": "The romanised field is a single letter off, or has two letters swapped, compared to how the unicode artist or title is romanised (Nordic).",
+          "ruleIds": [
+            "metadata/romanisation/nordic-ae-oe-aa"
+          ]
+        },
+        "Nordic Unconfirmed": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" doesn't match \"{2}\", ensure it's official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The romanised field neither matches how the unicode artist or title is romanised (Nordic) nor clearly follows another system, such as with loan words, translations and names.",
+          "ruleIds": [
+            "metadata/romanisation/nordic-ae-oe-aa"
+          ]
+        },
+        "Latin Misspelled": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" should be \"{2}\", unless official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "correction"
+          ],
+          "cause": "The romanised field is a single letter off, or has two letters swapped, compared to how the unicode artist or title is romanised (Latin).",
+          "ruleIds": [
+            "metadata/romanisation/german-u-ue-o-oe",
+            "metadata/romanisation/nordic-ae-oe-aa",
+            "metadata/romanisation/swedish-o-o",
+            "metadata/romanisation/finnish-o-o"
+          ]
+        },
+        "Latin Unconfirmed": {
+          "level": "Warning",
+          "formatString": "{0} \"{1}\" doesn't match \"{2}\", ensure it's official.",
+          "defaultArguments": [
+            "Artist/Title",
+            "romanised",
+            "suggestion"
+          ],
+          "cause": "The romanised field neither matches how the unicode artist or title is romanised (Latin) nor clearly follows another system, such as with loan words, translations and names.",
+          "ruleIds": [
+            "metadata/romanisation/german-u-ue-o-oe",
+            "metadata/romanisation/nordic-ae-oe-aa",
+            "metadata/romanisation/swedish-o-o",
+            "metadata/romanisation/finnish-o-o"
+          ]
+        }
+      },
+      "beta": true
+    },
+    {
+      "name": "CheckSpacedNameTags",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Metadata.CheckSpacedNameTags",
+      "checkType": "General",
+      "category": "Metadata",
+      "message": "Names spread over single character tags",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Pointing out names with spaces between single characters that aren't kept together in the tags,\nlike *-[M o c h a]-* instead of *-[M_o_c_h_a]-*.",
+        "Reasoning": "Tags are separated by spaces, so such a name ends up as a row of single characters that can't be\nsearched for. Underscores keep the name together as one tag.\n\nOnly three or more characters in a row are reported, since fewer are often unrelated tags."
+      },
+      "templates": {
+        "Warning": {
+          "level": "Warning",
+          "formatString": "\"{0}\" in the tags should be \"{1}\", ignore if not a name.",
+          "defaultArguments": [
+            "tags",
+            "tag"
+          ],
+          "cause": "Three or more tags in a row each have only a single letter, besides punctuation around them.",
+          "ruleIds": [
+            "metadata/tags/names-spaces-between-single-characters"
+          ]
+        }
+      },
+      "beta": true
+    },
+    {
+      "name": "CheckSymbolSpacing",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Metadata.CheckSymbolSpacing",
+      "checkType": "General",
+      "category": "Metadata",
+      "message": "Missing spaces around symbols",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Pointing out symbols in the artist or title that need a space next to them: symbols that group\npart of the field, like *Song★Title★* instead of *Song ★Title★*, and romanised stars, hearts and\narrows between two words, like *Love<3Machine* instead of *Love <3 Machine*.",
+        "Reasoning": "Writing symbols the same way everywhere keeps words apart and makes the same song or artist\nsearchable across beatmaps.\n\nArtists may use symbols in ways that don't suggest spaces, which is why these are warnings.",
+        "Limitations": "Only symbols next to plain latin letters and digits are looked at, since other scripts may not\nuse spaces. Dashes and tildes only count as a group when there are several words between them,\nand brackets when what's inside looks like a separate part, because they're also common inside\nnames (*f(x)*, *Re-birth*, *Mada~mada~*). Romanised symbols only count between two different\nwords, where the second one starts with a capital letter."
+      },
+      "templates": {
+        "Group": {
+          "level": "Warning",
+          "formatString": "Missing space around \"{0}\" in {1} \"{2}\", unless not grouping.",
+          "defaultArguments": [
+            "group",
+            "field",
+            "field content"
+          ],
+          "cause": "Symbols that group part of the artist or title are directly next to the word before or after the group.",
+          "ruleIds": [
+            "metadata/symbols/symbols-used-group-part-title"
+          ]
+        },
+        "Symbol": {
+          "level": "Warning",
+          "formatString": "Missing spaces around \"{0}\" in {1} \"{2}\", unless intended.",
+          "defaultArguments": [
+            "symbol",
+            "field",
+            "field content"
+          ],
+          "cause": "A star, heart or arrow in the unicode field is romanised without spaces between two words.",
+          "ruleIds": [
+            "metadata/symbols/following-unicode-symbol-subsets-leading"
+          ]
+        }
+      },
+      "beta": true
     },
     {
       "name": "CheckTitleMarkers",
@@ -5896,6 +8285,43 @@
       "beta": false
     },
     {
+      "name": "CheckSampleRate",
+      "fullName": "MapsetVerifier.Checks.AllModes.General.Audio.CheckSampleRate",
+      "checkType": "General",
+      "category": "Audio",
+      "message": "Too high audio sample rate",
+      "author": "Greaper",
+      "applicableModes": "General",
+      "documentation": {
+        "Purpose": "Keeping the sample rate of the song at 48 kHz or lower.",
+        "Reasoning": "Sample rates above 48 kHz only add frequencies nobody can hear, while making the file larger. Most songs are\nreleased at 44.1 kHz or 48 kHz, so a higher sample rate usually means the file was converted or exported\nwith the wrong settings."
+      },
+      "templates": {
+        "SampleRate": {
+          "level": "Problem",
+          "formatString": "\"{0}\" has a sample rate of {1} kHz, which is higher than 48 kHz.",
+          "defaultArguments": [
+            "path",
+            "sample rate"
+          ],
+          "cause": "The song has a sample rate higher than 48 kHz.",
+          "ruleIds": [
+            "general/audio/sampling-rate-no-larger-48"
+          ]
+        },
+        "Exception": {
+          "level": "Error",
+          "formatString": "\"{0}\" couldn't be checked, so you'll need to do that manually.",
+          "defaultArguments": [
+            "path"
+          ],
+          "cause": "A file which was attempted to be checked could not be opened.",
+          "ruleIds": []
+        }
+      },
+      "beta": true
+    },
+    {
       "name": "CheckBreaks",
       "fullName": "MapsetVerifier.Checks.AllModes.Events.CheckBreaks",
       "checkType": "Beatmap",
@@ -6205,6 +8631,86 @@
         "Ultra"
       ],
       "beta": false
+    },
+    {
+      "name": "CheckNoteDensity",
+      "fullName": "MapsetVerifier.Checks.AllModes.Compose.CheckNoteDensity",
+      "checkType": "Beatmap",
+      "category": "Compose",
+      "message": "Too dense rhythm for the difficulty",
+      "author": "Greaper",
+      "applicableModes": "Standard Taiko Catch",
+      "documentation": {
+        "Purpose": "Pointing out lower difficulties whose rhythm is a lot denser than the ranking criteria describe for\ntheir level, such as a Normal made up mostly of 1/2.",
+        "Reasoning": "Each difficulty level has a main snapping that players of that level can keep up with. The rhythm\nis measured as if the song were 180 BPM, which is what the ranking criteria are written for: a 1/2 at\n120 BPM is as long as a 1/3 at 180 BPM, so slower songs can use denser snaps and faster songs should\nuse fewer of them. A snap only counts as faster once it is shorter than it would be at 240 BPM, the\npoint where the Scaling BPM page halves the rhythm.\n\nRanked difficulties are often denser than \"mostly\" suggests, so this only points out difficulties\nwell beyond what ranked maps of the same level do. Short dense sections are left to the other\nchecks and to your own judgement.\n\nDifficulties whose name doesn't say their level, such as hitsound difficulties, are skipped unless\nyou pick their level yourself.\n\n| Difficulty | Counts as dense | Reported above |\n|---|---|---|\n| osu! Easy | faster than 1/1 | 20% |\n| osu! Normal | faster than 1/1 | 50% |\n| osu! Hard | faster than 1/2 | 40% |\n| osu!taiko Kantan | faster than 2/1 | 90% |\n| osu!taiko Futsuu | faster than 1/1 | 70% |\n| osu!taiko Muzukashii | faster than 1/2 | 60% |\n| osu!taiko Oni | faster than 1/2 | 80% |\n| osu!taiko Inner Oni | faster than 1/4 | 70% |\n| osu!catch Cup | faster than 1/1 | 60% |\n| osu!catch Salad | faster than 1/2 | 35% |\n| osu!catch Platter | faster than 1/3 | 40% |\n| osu!catch Rain | faster than 1/6 | 20% |"
+      },
+      "templates": {
+        "Standard": {
+          "level": "Minor",
+          "formatString": "{0}% of the rhythm is faster than {1}, a {2} should mostly use {3}.",
+          "defaultArguments": [
+            "percentage",
+            "snap",
+            "difficulty",
+            "rhythms"
+          ],
+          "cause": "Most of the gaps between notes are faster than the main snapping of the difficulty level, measured at 180 BPM.",
+          "ruleIds": [
+            "osu/easy/note-density-consist-mostly-1",
+            "osu/normal/note-density-consist-mostly-1",
+            "osu/hard/note-density-consist-mostly-1"
+          ]
+        },
+        "Taiko": {
+          "level": "Minor",
+          "formatString": "{0}% of the rhythm is faster than {1}, a {2} should mostly use {3}.",
+          "defaultArguments": [
+            "percentage",
+            "snap",
+            "difficulty",
+            "rhythms"
+          ],
+          "cause": "Most of the gaps between notes are faster than the main snapping of the difficulty level, measured at 180 BPM.",
+          "ruleIds": [
+            "taiko/kantan/main-snapping-consist-mostly-2",
+            "taiko/futsuu/main-snapping-consist-mostly-1",
+            "taiko/muzukashii/main-snapping-consist-mostly-1",
+            "taiko/oni/main-snapping-consist-mostly-1",
+            "taiko/inner-oni/main-snapping-consist-mostly-1"
+          ]
+        },
+        "Catch": {
+          "level": "Minor",
+          "formatString": "{0}% of the rhythm is faster than {1}, a {2} should mostly use {3}.",
+          "defaultArguments": [
+            "percentage",
+            "snap",
+            "difficulty",
+            "rhythms"
+          ],
+          "cause": "Most of the gaps between notes are faster than the main snapping of the difficulty level, measured at 180 BPM.",
+          "ruleIds": [
+            "catch/cup/note-density-follow-mostly-1",
+            "catch/salad/note-density-follow-mostly-1",
+            "catch/platter/note-density-follow-mostly-1",
+            "catch/rain/note-density-follow-mostly-1"
+          ]
+        }
+      },
+      "modes": [
+        "Standard",
+        "Taiko",
+        "Catch"
+      ],
+      "difficulties": [
+        "Easy",
+        "Normal",
+        "Hard",
+        "Insane",
+        "Expert",
+        "Ultra"
+      ],
+      "beta": true
     }
   ],
   "rankingCriteria": {
@@ -6898,7 +9404,7 @@
         "parent": "general/audio/beatmaps-hitsounded",
         "intro": false,
         "difficulties": [],
-        "automation": "Automatable"
+        "automation": "Manual"
       },
       {
         "id": "general/audio/clicked-parts-objects-least-one",
@@ -7265,7 +9771,7 @@
         ],
         "intro": false,
         "difficulties": [],
-        "automation": "Unknown"
+        "automation": "Manual"
       },
       {
         "id": "general/skinning/gameplay-elements-visible",
@@ -7920,7 +10426,7 @@
         "difficulties": [
           "Easy"
         ],
-        "automation": "Manual"
+        "automation": "Partial"
       },
       {
         "id": "osu/easy/slider-clear-visible-path-movement",
@@ -8160,7 +10666,7 @@
         "difficulties": [
           "Easy"
         ],
-        "automation": "Automatable"
+        "automation": "Partial"
       },
       {
         "id": "osu/easy/avoid-overlapping-hit-objects-other",
@@ -8250,7 +10756,7 @@
         "difficulties": [
           "Normal"
         ],
-        "automation": "Manual"
+        "automation": "Partial"
       },
       {
         "id": "osu/normal/slider-clear-visible-path-movement",
@@ -8490,7 +10996,7 @@
         "difficulties": [
           "Normal"
         ],
-        "automation": "Automatable"
+        "automation": "Partial"
       },
       {
         "id": "osu/normal/avoid-overlapping-hit-objects-other",
@@ -8655,7 +11161,7 @@
         "difficulties": [
           "Hard"
         ],
-        "automation": "Manual"
+        "automation": "Partial"
       },
       {
         "id": "osu/hard/slider-clear-visible-path-movement",
@@ -8745,7 +11251,7 @@
         "difficulties": [
           "Hard"
         ],
-        "automation": "Automatable"
+        "automation": "Partial"
       },
       {
         "id": "osu/hard/avoid-spinners-less-2-beats",
@@ -8895,7 +11401,7 @@
         "difficulties": [
           "Insane"
         ],
-        "automation": "Manual"
+        "automation": "Partial"
       },
       {
         "id": "osu/insane/avoid-cross-screen-jumps-streams",
@@ -8925,7 +11431,7 @@
         "difficulties": [
           "Insane"
         ],
-        "automation": "Automatable"
+        "automation": "Partial"
       },
       {
         "id": "osu/insane/avoid-fully-covering-slider-reverse",
@@ -9047,7 +11553,7 @@
           "Expert",
           "Ultra"
         ],
-        "automation": "Manual"
+        "automation": "Partial"
       },
       {
         "id": "osu/expert/slider-tick-hitsounds-discouraged",
@@ -9063,7 +11569,7 @@
           "Expert",
           "Ultra"
         ],
-        "automation": "Automatable"
+        "automation": "Partial"
       },
       {
         "id": "osu/expert/approach-rate-overall-difficulty-8",
