@@ -2,7 +2,7 @@
     "release": {
         "latestVersion": "2.2.0",
         "isLatest": false,
-        "downloadCount": 1216,
+        "downloadCount": 1240,
         "downloads": {
             "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.2.0/Mapset-Verifier-Installer.exe",
             "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.2.0/Mapset-Verifier-2.2.0.AppImage",
@@ -20,7 +20,7 @@
             },
             {
                 "version": "2.1.0",
-                "downloadCount": 389,
+                "downloadCount": 390,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.1.0/Mapset-Verifier-Installer.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.1.0/Mapset-Verifier-2.1.0.AppImage",
@@ -38,7 +38,7 @@
             },
             {
                 "version": "1.8.2",
-                "downloadCount": 33978,
+                "downloadCount": 33979,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v1.8.2/mapsetverifier-setup-1.8.2.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v1.8.2/mapsetverifier-1.8.2.tar.gz",
@@ -65,7 +65,7 @@
             },
             {
                 "version": "1.7.2",
-                "downloadCount": 5049,
+                "downloadCount": 5050,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v1.7.2/mapsetverifier-setup-1.7.2.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v1.7.2/mapsetverifier-1.7.2.tar.gz",
@@ -410,7 +410,7 @@
     "beta": {
         "latestVersion": "2.3.0-beta.1",
         "isLatest": true,
-        "downloadCount": 337,
+        "downloadCount": 341,
         "downloads": {
             "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.3.0-beta.1/Mapset-Verifier-Installer.exe",
             "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.3.0-beta.1/Mapset-Verifier-2.3.0-beta.1.AppImage",
@@ -446,7 +446,7 @@
             },
             {
                 "version": "2.1.0-beta.7",
-                "downloadCount": 388,
+                "downloadCount": 389,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.1.0-beta.7/Mapset-Verifier-Installer.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.1.0-beta.7/Mapset-Verifier-2.1.0-beta.7.AppImage",
@@ -464,7 +464,7 @@
             },
             {
                 "version": "2.1.0-beta.5",
-                "downloadCount": 149,
+                "downloadCount": 150,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.1.0-beta.5/Mapset-Verifier-Installer.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.1.0-beta.5/Mapset-Verifier-2.1.0-beta.5.AppImage",
@@ -491,7 +491,7 @@
             },
             {
                 "version": "2.1.0-beta.1",
-                "downloadCount": 143,
+                "downloadCount": 144,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.1.0-beta.1/Mapset-Verifier-Installer.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.1.0-beta.1/Mapset-Verifier-2.1.0-beta.1.AppImage",
@@ -500,7 +500,7 @@
             },
             {
                 "version": "2.0.0-beta.16",
-                "downloadCount": 212,
+                "downloadCount": 213,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.16/Mapset-Verifier-Installer.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.16/Mapset-Verifier-2.0.0-beta.16.AppImage",
@@ -518,7 +518,7 @@
             },
             {
                 "version": "2.0.0-beta.14",
-                "downloadCount": 143,
+                "downloadCount": 144,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.14/Mapset-Verifier-Installer.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.14/Mapset-Verifier-2.0.0-beta.14.AppImage",
@@ -536,7 +536,7 @@
             },
             {
                 "version": "2.0.0-beta.12",
-                "downloadCount": 227,
+                "downloadCount": 228,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.12/Mapset-Verifier-Installer.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.12/Mapset-Verifier-2.0.0-beta.12.AppImage",
@@ -554,7 +554,7 @@
             },
             {
                 "version": "2.0.0-beta.10",
-                "downloadCount": 58,
+                "downloadCount": 59,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.10/Mapset-Verifier-Installer.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.10/Mapset-Verifier-2.0.0-beta.10.AppImage",
@@ -563,7 +563,7 @@
             },
             {
                 "version": "2.0.0-beta.9",
-                "downloadCount": 101,
+                "downloadCount": 102,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.9/Mapset-Verifier-Installer.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.9/Mapset-Verifier-2.0.0-beta.9.AppImage",
@@ -572,7 +572,7 @@
             },
             {
                 "version": "2.0.0-beta.8",
-                "downloadCount": 98,
+                "downloadCount": 99,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.8/Mapset-Verifier-Installer.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.8/Mapset-Verifier-2.0.0-beta.8.AppImage",
@@ -617,7 +617,7 @@
             },
             {
                 "version": "2.0.0-beta.3",
-                "downloadCount": 26,
+                "downloadCount": 27,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.3/Mapset-Verifier-Installer.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.3/Mapset-Verifier-2.0.0-beta.3.AppImage",
@@ -626,7 +626,7 @@
             },
             {
                 "version": "2.0.0-beta.2",
-                "downloadCount": 17,
+                "downloadCount": 18,
                 "downloads": {
                     "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.2/Mapset-Verifier-Installer.exe",
                     "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.0.0-beta.2/Mapset-Verifier-2.0.0-beta.2.AppImage",
