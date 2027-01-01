@@ -2,7 +2,7 @@
     "release": {
         "latestVersion": "2.2.0",
         "isLatest": false,
-        "downloadCount": 1467,
+        "downloadCount": 1483,
         "downloads": {
             "windows": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.2.0/Mapset-Verifier-Installer.exe",
             "linux": "https://github.com/Naxesss/MapsetVerifier/releases/download/v2.2.0/Mapset-Verifier-2.2.0.AppImage",
