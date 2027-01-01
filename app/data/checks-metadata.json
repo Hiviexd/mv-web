@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T19:05:44.6335906Z",
+  "generatedAt": "2027-01-01T17:34:58.1723841Z",
   "version": "1.0.0.0",
   "checks": [
     {
@@ -66,7 +66,7 @@
           "formatString": "{0} Barline is very close to the previous barline ({1}).",
           "defaultArguments": [
             "timestamp -",
-            "x/1"
+            "gap"
           ],
           "cause": "Red line is within half a metronome of a downbeat from the previous red line.",
           "ruleIds": [
@@ -78,7 +78,7 @@
           "formatString": "{0} Barline is close to the previous barline ({1}), ensure this makes sense.",
           "defaultArguments": [
             "timestamp -",
-            "x/1"
+            "gap"
           ],
           "cause": "Red line is within one metronome of a downbeat from the previous red line.",
           "ruleIds": [
@@ -325,7 +325,7 @@
             "set",
             "missing elements"
           ],
-          "cause": "One or more elements of a skin set are present, but a required element of the same set is missing.",
+          "cause": "One or more elements of a skin set are present, but a required element of the same set is missing. Ignored if all difficulties of this mode force the default skin.",
           "ruleIds": [
             "general/skinning/skinning-gameplay-elements-complete-sets"
           ]
@@ -495,7 +495,7 @@
       "applicableModes": "Taiko",
       "documentation": {
         "Purpose": "Pointing out background offset issues between osu!taiko difficulties.",
-        "Reasoning": "Background offset should generally be consistent across osu!taiko difficulties that share the same background.\n\nIn addition, horizontal (X axis) offset is very rare and often leaves black gaps in the playfield, so it should be double-checked when present.\n\nVertical offset also can't be too high, as it will cause a gap under the playfield. The limit changes depending on the aspect ratio, for example:\n- 16:9: 115\n- 4:3: 200\n\nA negative offset gaps from the other side. -136 is still safe for 16:9 and -215 is still safe for 4:3; the next step past either of those leaves a gap.\n\nLimit is intentionally slightly lower than the maximum possible value, to account for potential miscalculations."
+        "Reasoning": "Background offset should generally be consistent across osu!taiko difficulties that share the same background.\n\nIn addition, horizontal (X axis) offset is very rare and often leaves black gaps in the playfield, so it should be double-checked when present.\n\nVertical offset also can't be too high, as it will cause a gap under the playfield. The highest safe value depends on the aspect ratio, for example:\n- 16:9: 114\n- 4:3: 199\n\nA negative offset gaps from the other side. -136 is still safe for 16:9 and -215 is still safe for 4:3; the next step past either of those leaves a gap.\n\nLimit is intentionally slightly lower than the maximum possible value, to account for potential miscalculations."
       },
       "templates": {
         "Inconsistent": {
@@ -523,11 +523,11 @@
         },
         "YOffset": {
           "level": "Warning",
-          "formatString": "\"{0}\"'s vertical offset ({1}) may cause a gap under the playfield. Consider using a value below {2}.",
+          "formatString": "\"{0}\"'s vertical offset ({1}) may cause a gap under the playfield. Consider using {2} or lower.",
           "defaultArguments": [
             "Filename",
             "Vertical offset",
-            "Limit"
+            "Safe limit"
           ],
           "cause": "Vertical offset is high enough that the background no longer covers the playfield for its aspect ratio.",
           "ruleIds": [
@@ -536,11 +536,11 @@
         },
         "YOffsetLow": {
           "level": "Warning",
-          "formatString": "\"{0}\"'s vertical offset ({1}) may cause a gap below the background. Consider using a value above {2}.",
+          "formatString": "\"{0}\"'s vertical offset ({1}) may cause a gap below the background. Consider using {2} or higher.",
           "defaultArguments": [
             "Filename",
             "Vertical offset",
-            "Limit"
+            "Safe limit"
           ],
           "cause": "Vertical offset is low enough that the background no longer covers the bottom of the screen for its aspect ratio.",
           "ruleIds": [
@@ -1688,7 +1688,7 @@
             "set",
             "missing elements"
           ],
-          "cause": "One or more elements of a skin set are present, but a required element of the same set is missing.",
+          "cause": "One or more elements of a skin set are present, but a required element of the same set is missing. Ignored if all difficulties of this mode force the default skin.",
           "ruleIds": [
             "general/skinning/skinning-gameplay-elements-complete-sets"
           ]
@@ -2632,7 +2632,7 @@
             "set",
             "missing elements"
           ],
-          "cause": "One or more elements of a skin set are present, but a required element of the same set is missing.",
+          "cause": "One or more elements of a skin set are present, but a required element of the same set is missing. Ignored if all difficulties of this mode force the default skin.",
           "ruleIds": [
             "general/skinning/skinning-gameplay-elements-complete-sets"
           ]
@@ -3543,12 +3543,12 @@
       "fullName": "MapsetVerifier.Checks.Mania.Compose.CheckSliderLength",
       "checkType": "Beatmap",
       "category": "Compose",
-      "message": "Too short long notes (less than 30ms)",
+      "message": "Too short long notes (less than 28ms)",
       "author": "RandomeLoL",
       "applicableModes": "Mania",
       "documentation": {
-        "Purpose": "Prevent abnormally short long notes from being used.\nDisplays a Problem for long notes held for less than 20ms, and a Warning for long notes held less than 30ms.\n\n![](/assets/checks/mania-compose-slider-length-1.png \"Examples of extremely short LNs, both beyond the Warning and Problem thresholds.\")",
-        "Reasoning": "Due to the human and hardware limitations in osu!, osu!mania long notes held for shorter than 1/12 of a beat at 180bpm (~30ms) are unreasonable to play with full accuracy."
+        "Purpose": "Prevent abnormally short long notes from being used.\nDisplays a Problem for long notes held for less than 24ms, and a Warning for long notes held for less than 28ms.\n\n![](/assets/checks/mania-compose-slider-length-1.png \"Examples of extremely short LNs, both beyond the Warning and Problem thresholds.\")",
+        "Reasoning": "Due to the human and hardware limitations in osu!, osu!mania long notes held for shorter than 1/12 of a beat at 180bpm (~28ms) are unreasonable to play with full accuracy."
       },
       "templates": {
         "Warning": {
@@ -3560,7 +3560,7 @@
           ],
           "cause": "The long note is a bit shorter than recommended.",
           "ruleIds": [
-            "mania/long-notes-held-least-1"
+            "mania/long-notes-held-least-28"
           ]
         },
         "Problem": {
@@ -3570,9 +3570,9 @@
             "timestamp",
             "current length"
           ],
-          "cause": "The long note is much shorter than recommended.",
+          "cause": "The long note is shorter than allowed.",
           "ruleIds": [
-            "mania/long-notes-held-least-1"
+            "mania/long-notes-held-least-24"
           ]
         }
       },
@@ -3609,7 +3609,7 @@
             "set",
             "missing elements"
           ],
-          "cause": "One or more elements of a skin set are present, but a required element of the same set is missing.",
+          "cause": "One or more elements of a skin set are present, but a required element of the same set is missing. Ignored if all difficulties of this mode force the default skin.",
           "ruleIds": [
             "general/skinning/skinning-gameplay-elements-complete-sets",
             "catch/skinning/custom-fruits-include-necessary-elements"
@@ -6765,7 +6765,7 @@
           "level": "Warning",
           "formatString": "Missing language tag (\"english\", \"japanese\", \"instrumental\", etc), ignore if none fit.",
           "defaultArguments": [],
-          "cause": "None of the following tags were found (case insensitive):- \"English\"\n- \"Chinese\"\n- \"French\"\n- \"German\"\n- \"Italian\"\n- \"Japanese\"\n- \"Korean\"\n- \"Spanish\"\n- \"Swedish\"\n- \"Russian\"\n- \"Polish\"\n- \"Instrumental\"\n- \"Conlang\"\n- \"Hindi\"\n- \"Arabic\"\n- \"Portuguese\"\n- \"Turkish\"\n- \"Vietnamese\"\n- \"Persian\"\n- \"Indonesian\"\n- \"Ukrainian\"\n- \"Romanian\"\n- \"Dutch\"\n- \"Thai\"\n- \"Greek\"\n- \"Somali\"\n- \"Malay\"\n- \"Hungarian\"\n- \"Czech\"\n- \"Norwegian\"\n- \"Finnish\"\n- \"Danish\"\n- \"Latvia\"\n- \"Lithuanian\"\n- \"Estonian\"\n- \"Punjabi\"\n- \"Bengali\"\n",
+          "cause": "None of the following tags were found (case insensitive):- \"English\"\n- \"Chinese\"\n- \"French\"\n- \"German\"\n- \"Italian\"\n- \"Japanese\"\n- \"Korean\"\n- \"Spanish\"\n- \"Swedish\"\n- \"Russian\"\n- \"Polish\"\n- \"Instrumental\"\n- \"Conlang\"\n- \"Hindi\"\n- \"Arabic\"\n- \"Portuguese\"\n- \"Turkish\"\n- \"Vietnamese\"\n- \"Persian\"\n- \"Indonesian\"\n- \"Ukrainian\"\n- \"Romanian\"\n- \"Dutch\"\n- \"Thai\"\n- \"Greek\"\n- \"Somali\"\n- \"Malay\"\n- \"Hungarian\"\n- \"Czech\"\n- \"Norwegian\"\n- \"Finnish\"\n- \"Danish\"\n- \"Latvian\"\n- \"Lithuanian\"\n- \"Estonian\"\n- \"Punjabi\"\n- \"Bengali\"\n",
           "ruleIds": [
             "metadata/tags/least-one-song-genre-one"
           ]
@@ -8716,9 +8716,9 @@
   "rankingCriteria": {
     "source": {
       "repository": "ppy/osu-wiki",
-      "commit": "d70f1fe4fa2443a114d7e17be144d8900247fca4",
-      "commitDate": "2026-11-04T02:33:32+00:00",
-      "fetchedAt": "2026-11-09T14:45:52.3865684+00:00"
+      "commit": "ea51c15b1c68f3da70d28e1d1c304bf8815e220e",
+      "commitDate": "2026-12-17T21:51:21+00:00",
+      "fetchedAt": "2026-12-21T13:53:03.5097925+00:00"
     },
     "pages": [
       {
@@ -10256,7 +10256,7 @@
         "id": "osu/spread/drain-time-difficulty",
         "page": "osu",
         "kind": "Rule",
-        "lead": "If the drain time of each difficulty is...",
+        "lead": "If the drain time of any difficulty is...",
         "path": [
           "Overall",
           "Spread"
@@ -11818,7 +11818,7 @@
         "id": "taiko/spread/drain-time-difficulty",
         "page": "taiko",
         "kind": "Rule",
-        "lead": "If the drain time of each difficulty is...",
+        "lead": "If the drain time of any difficulty is...",
         "path": [
           "Overall",
           "Spread"
@@ -12784,7 +12784,7 @@
         "id": "catch/spread/drain-time-difficulty",
         "page": "catch",
         "kind": "Rule",
-        "lead": "If the drain time of each difficulty is...",
+        "lead": "If the drain time of any difficulty is...",
         "path": [
           "Overall",
           "Spread"
@@ -13892,6 +13892,19 @@
         "automation": "Automatable"
       },
       {
+        "id": "mania/long-notes-held-least-24",
+        "page": "mania",
+        "kind": "Rule",
+        "lead": "Long notes must be held for at least 24 milliseconds.",
+        "path": [
+          "Overall",
+          "General"
+        ],
+        "intro": false,
+        "difficulties": [],
+        "automation": "Unknown"
+      },
+      {
         "id": "mania/beatmaps-only-use-4-10",
         "page": "mania",
         "kind": "Rule",
@@ -13971,17 +13984,30 @@
         "automation": "Partial"
       },
       {
-        "id": "mania/long-notes-held-least-1",
+        "id": "mania/long-notes-held-least-28",
         "page": "mania",
         "kind": "Guideline",
-        "lead": "Long notes should be held for at least 1/12 of a beat.",
+        "lead": "Long notes should be held for at least 28 milliseconds.",
         "path": [
           "Overall",
           "General"
         ],
         "intro": false,
         "difficulties": [],
-        "automation": "Automatable"
+        "automation": "Unknown"
+      },
+      {
+        "id": "mania/least-35-milliseconds-between-objects",
+        "page": "mania",
+        "kind": "Guideline",
+        "lead": "There should be at least 35 milliseconds between objects, and at least 24 milliseconds between the end of a long note and the next object on the same column.",
+        "path": [
+          "Overall",
+          "General"
+        ],
+        "intro": false,
+        "difficulties": [],
+        "automation": "Unknown"
       },
       {
         "id": "mania/avoid-using-storyboard-sampled-hitsounds",
